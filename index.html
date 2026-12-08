@@ -56,7 +56,16 @@ const CITY="Jubail";
 const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const H=["الشيماء بنت الحارث","سودة بنت زمعة","ميمونة بنت الحارث","فاطمة الزهراء","زينب بنت خزيمة"];
 const BG=["linear-gradient(160deg,#0b2f36,#14505a)","linear-gradient(160deg,#1c3a1f,#4b7d3a)","linear-gradient(160deg,#2b2350,#5b4a9e)","linear-gradient(160deg,#4a2a12,#a8672a)"];
-const app=initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);
+const app=initializeApp(
+const CFG = {
+  apiKey: "AIzaSyA_jrCMkBbqf1Uk3DRvlneB3u0x6Kyg_AQ",
+  authDomain: "alkhansaa-f3d7d.firebaseapp.com",
+  projectId: "alkhansaa-f3d7d",
+  storageBucket: "alkhansaa-f3d7d.firebasestorage.app",
+  messagingSenderId: "937487390895",
+  appId: "1:937487390895:web:01e10938df35682728dc5a"
+};
+),auth=getAuth(app),db=getFirestore(app);
 let uid,T={students:[]},D={s:{},top:{}};const key=new Date().toLocaleDateString("en-CA");
 const tR=()=>doc(db,"teachers",uid),dR=()=>doc(db,"teachers",uid,"days",key);
 const saveT=o=>setDoc(tR(),o,{merge:true}),saveD=()=>setDoc(dR(),D);
