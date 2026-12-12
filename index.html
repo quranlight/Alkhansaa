@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تسجيل الدخول</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:Tajawal,sans-serif;background:linear-gradient(160deg,#0b2f36,#14505a) fixed;color:#f6efdc}
+form{width:min(360px,92vw);background:#ffffff17;border-radius:16px;padding:24px;display:grid;gap:12px;text-align:center}
+h1{font:700 2.4rem Amiri,serif;margin:0;color:#e6bd4f}
+input,button{font:inherit;border:0;border-radius:10px;padding:11px 12px}
+input{background:#fff;color:#123}
+button{background:#e6bd4f;color:#2a2100;font-weight:700;cursor:pointer}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #fff}
+a{color:#f6efdc}
+#err{color:#ffb4a8;min-height:1.2em}
+</style></head><body>
+<form id="f"><h1>سبورة الحلقة</h1>
+<input id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="username" required>
+<input id="pw" type="password" placeholder="كلمة المرور" autocomplete="current-password" required>
+<button>دخول</button><div id="err"></div>
+<a id="demo" href="board.html?demo=1">معاينة تجريبية</a></form>
+<script type="module">
+import{CFG}from"./firebase-config.js";
+const $=s=>document.querySelector(s);
+if(!CFG.apiKey)$("#err").textContent="الصقي إعدادات Firebase في ملف firebase-config.js";
+else{
+ const V="https://www.gstatic.com/firebasejs/10.14.1/";
+ const[{initializeApp},{getAuth,onAuthStateChanged,signInWithEmailAndPassword}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js")]);
+ const auth=getAuth(initializeApp(CFG));
+ onAuthStateChanged(auth,u=>{if(u)location.replace("board.html")});
+ $("#f").onsubmit=async e=>{e.preventDefault();$("#err").textContent="";
+  try{await signInWithEmailAndPassword(auth,$("#em").value,$("#pw").value)}
+  catch{$("#err").textContent="تعذر الدخول. تأكدي من البريد وكلمة المرور."}};
+}
+</script></body></html>
