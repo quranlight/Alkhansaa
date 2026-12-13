@@ -198,7 +198,7 @@ let tmr,tot=0,sec=0,run=false,end=0;
 const up=()=>{sec=Math.max(0,sec);$("#tmo").textContent=`${pad(Math.floor(sec/60))}:${pad(sec%60)}`;$("#rg").style.strokeDashoffset=tot?276.5*(1-sec/tot):0};
 const go2=()=>{run=true;$("#tm").textContent="إيقاف";end=Date.now()+sec*1000;
  tmr=setInterval(()=>{const r=Math.max(0,Math.ceil((end-Date.now())/1000));if(r==sec)return;sec=r;up();
-  if(sec>0){if($("#tk").checked)play("tick",.7)}
+  if(sec>0){if($("#tk").checked)play("tick")}
   else{clearInterval(tmr);run=false;tot=0;$("#tm").textContent="ابدأ";if($("#snd").checked)play("bell")}},50)};
 $("#tm").onclick=()=>{stopSnd();audio();if(run){clearInterval(tmr);run=false;$("#tm").textContent="استئناف";return}if(!tot||sec<=0){tot=sec=Math.max(1,Math.round(($("#mn").value||1)*60));up()}go2()};
 $("#tr").onclick=()=>{stopSnd();clearInterval(tmr);run=false;tot=sec=0;up();$("#tm").textContent="ابدأ"};
