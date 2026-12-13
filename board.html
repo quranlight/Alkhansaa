@@ -6,6 +6,9 @@
 <style>
 :root{--bg:linear-gradient(160deg,#0b2f36,#14505a);--tx:#f6efdc;--card:#ffffff17;--gold:#e6bd4f}
 *{box-sizing:border-box}
+html{background:#0b2f36}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#b3261e;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;max-width:92vw;text-align:center}#toast[hidden]{display:none}
+button:disabled{opacity:.55;cursor:wait}
 body{margin:0;font-family:Tajawal,sans-serif;background:var(--bg) fixed;color:var(--tx);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button,input,select{font:inherit;border:0;border-radius:10px;padding:7px 11px}
 input,select{background:#fff;color:#123}
@@ -41,11 +44,12 @@ h3{margin:0 0 6px}
 #rpc{background:#0b2f36;width:min(720px,96vw);max-height:94vh;overflow:auto;display:grid;gap:10px}
 .rh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}#pi{width:min(300px,80%);border-radius:10px;margin:auto}
 </style></head><body>
+<div id="toast" role="status" hidden></div>
 <div id="demo" hidden>وضع المعاينة: بيانات تجريبية لا تُحفظ</div>
 <div id="app">
 <div id="hd">
 <div id="dt"></div>
-<div style="text-align:center"><h1 id="hn"></h1><input id="tp" placeholder="الموضوع" aria-label="الموضوع"></div>
+<div style="text-align:center"><h1 id="hn">جارٍ التحميل…</h1><input id="tp" placeholder="الموضوع" aria-label="الموضوع"></div>
 <button id="bg" aria-label="القائمة" style="font-size:1.5rem">☰</button>
 </div>
 <div id="dr" class="card" hidden>
@@ -88,7 +92,9 @@ const demo=new URLSearchParams(location.search).has("demo"),CITY="Jubail";
 const H=["الشيماء بنت الحارث","سودة بنت زمعة","ميمونة بنت الحارث","فاطمة الزهراء","زينب بنت خزيمة"];
 const BG=["linear-gradient(160deg,#0b2f36,#14505a)","linear-gradient(160deg,#1c3a1f,#4b7d3a)","linear-gradient(160deg,#2b2350,#5b4a9e)","linear-gradient(160deg,#4a2a12,#a8672a)"];
 const key=new Date().toLocaleDateString("en-CA");
-let T={students:[]},D={s:{}},saveT=async()=>{},saveD=async()=>{},mg=null,last=null;
+let T={students:[]},D={s:{}},saveT=async()=>{},saveD=async()=>{},setDay=async()=>{},mg=null,last=null;
+let tT;const toast=m=>{const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,6000)};
+const fail=()=>toast("تعذر الحفظ. تأكدي من الاتصال بالإنترنت، وستُحفظ التغييرات تلقائيًا عند عودته.");
 const bg=i=>document.body.style.setProperty("--bg",BG[i]||BG[0]);
 const stars=s=>`<span style="color:#ffb340">${s.a?"★":""}</span><span style="color:#ff8fc2">${s.f?"★★":""}${s.m?"★":""}</span><span style="color:#b48cff">${s.r?"★":""}</span>`;
 function render(){setTimeout(()=>{try{draw()}catch{}});
@@ -100,11 +106,17 @@ function render(){setTimeout(()=>{try{draw()}catch{}});
 }
 function tog(e){const b=e.target.closest("input,button");if(!b||!b.dataset.n)return;const n=b.dataset.n,k=b.dataset.k,i=T.students.indexOf(n);
  if(k=="x"){if(!confirm("حذف "+n+"؟"))return;T.students.splice(i,1);delete D.s[n];saveT({students:T.students});saveD();return render()}
- if(k=="e"){const m=prompt("الاسم الجديد",n)?.trim();if(!m||T.students.includes(m))return;T.students[i]=m;if(D.s[n]){D.s[m]=D.s[n];delete D.s[n]}saveT({students:T.students});saveD();return render()}
+ if(k=="e"){const m=prompt("الاسم الجديد",n)?.trim();if(!m||T.students.includes(m))return;T.students[i]=m;if(D.s[n]){D.s[m]=D.s[n];delete D.s[n]}saveT({students:T.students});saveD();renameDays(n,m);return render()}
  D.s[n]??={};D.s[n][k]=!D.s[n][k];saveD();render()}
+/* نقل سجل الطالبة في الأيام السابقة (أسبوعان) حتى لا يضيع حضورها ونجومها بعد تعديل الاسم */
+async function renameDays(o,m){for(let i=1;i<=14;i++){const x=new Date();x.setDate(x.getDate()-i);const k=x.toLocaleDateString("en-CA");
+ try{const d=await getDay(k);if(d?.s?.[o]&&!d.s[m]){d.s[m]=d.s[o];delete d.s[o];await setDay(k,d)}}catch{fail()}}}
 $("#pl").onchange=tog;$("#fl").onclick=tog;
 $("#tp").onchange=e=>{D.topic=e.target.value;saveD()};$("#tpc").onchange=e=>$("#tp").hidden=!e.target.checked;
-$("#bg").onclick=()=>$("#dr").hidden=!$("#dr").hidden;
+$("#bg").onclick=e=>{e.stopPropagation();$("#dr").hidden=!$("#dr").hidden};
+document.addEventListener("click",e=>{if(!$("#dr").hidden&&!e.target.closest("#dr"))$("#dr").hidden=true});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){$("#dr").hidden=true;$("#rp").hidden=true}});
+$("#rp").onclick=e=>{if(e.target.id=="rp")$("#rp").hidden=true};
 $("#tgT").onchange=e=>document.body.classList.toggle("show-tm",e.target.checked);
 $("#tgW").onchange=e=>document.body.classList.toggle("show-wh",e.target.checked);
 $("#tgO").onchange=e=>{const c=e.target.checked;$("#tl").classList.toggle("ov",c);c?$("#cn").appendChild($("#tl")):$("#bt").prepend($("#tl"))};
@@ -166,12 +178,16 @@ $("#ke").onclick=()=>bt(true);
 $("#wr").onclick=()=>{ex.clear();wl=null;$("#wed").hidden=true;rot=0;cv.style.transition="none";cv.style.transform="rotate(0deg)";bt(true);$("#who").textContent="";draw()};
 $("#de").onclick=()=>{wl?wl=wl.filter(n=>n!==cur):ex.add(cur);bt(true);$("#who").textContent="";rot=0;cv.style.transition="none";cv.style.transform="rotate(0deg)";draw()};
 const cnt=s=>(s.a?1:0)+(s.f?2:0)+(s.m?1:0)+(s.r?1:0);
-let getDay=async()=>D,tpl=null,wk=[],RD=[];
+let getDay=async()=>null,tpl=null,wk=[],RD=[],rpSeq=0;
 const hj=(d,o)=>d.toLocaleDateString("ar-SA-u-ca-islamic-umalqura",o);
+const rpBtns=()=>["#g1","#g2","#xl"].map(s=>$(s));
 async function openRp(){$("#rp").hidden=false;$("#rl").textContent="جارٍ الحساب…";
+ const seq=++rpSeq;rpBtns().forEach(x=>x.disabled=true);
  const b=new Date();b.setDate(b.getDate()-b.getDay()-7*$("#rw").value);
- wk=[...Array(4)].map((_,i)=>{const x=new Date(b);x.setDate(b.getDate()+i);return x});
- const days=await Promise.all(wk.map(x=>{const k=x.toLocaleDateString("en-CA");return k==key?D:getDay(k)}));RD=days;
+ const w=[...Array(4)].map((_,i)=>{const x=new Date(b);x.setDate(b.getDate()+i);return x});
+ let days;try{days=await Promise.all(w.map(x=>{const k=x.toLocaleDateString("en-CA");return k==key?D:getDay(k)}))}
+ catch{if(seq==rpSeq)$("#rl").textContent="تعذر تحميل التقرير. تأكدي من الاتصال ثم أعيدي فتحه.";return}
+ if(seq!=rpSeq)return;wk=w;RD=days;rpBtns().forEach(x=>x.disabled=false);
  const th=+$("#th").value,rows=T.students.map(n=>{let a=0,st=0;days.forEach(d=>{const s=d?.s?.[n];if(s){a+=s.a?1:0;st+=cnt(s)}});return{n,a,st}});
  const top=[...rows].sort((x,y)=>y.st-x.st).slice(0,3).filter(r=>r.st>0).map(r=>r.n);
  const L=(g,r,ok,sm)=>`<label class="pe"><input type="checkbox" data-g="${g}" value="${E(r.n)}" ${ok?"checked":""}>${E(r.n)} <small>${sm}</small></label>`;
@@ -225,18 +241,21 @@ if(demo){
 }else{
  try{
   const{CFG}=await import("./firebase-config.js"),V="https://www.gstatic.com/firebasejs/10.14.1/";
-  const[{initializeApp},{getAuth,onAuthStateChanged,signOut},{getFirestore,doc,getDoc,setDoc}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
-  const auth=getAuth(initializeApp(CFG)),db=getFirestore(auth.app);
+  const[{initializeApp},{getAuth,onAuthStateChanged,signOut},{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
+  const app=initializeApp(CFG),auth=getAuth(app);let db;
+  try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch{db=getFirestore(app)}
   $("#out").onclick=()=>signOut(auth);
   onAuthStateChanged(auth,async u=>{if(!u)return location.replace("index.html");
    const tR=doc(db,"teachers",u.uid),dR=doc(db,"teachers",u.uid,"days",key);
-   saveT=o=>setDoc(tR,o,{merge:true});saveD=()=>setDoc(dR,D);getDay=async k=>(await getDoc(doc(db,"teachers",u.uid,"days",k))).data()||null;
-   const t=await getDoc(tR),r=await getDoc(doc(db,"roster",u.email.toLowerCase()));
+   saveT=o=>setDoc(tR,o,{merge:true}).catch(fail);saveD=()=>setDoc(dR,D).catch(fail);
+   const dayRef=k=>doc(db,"teachers",u.uid,"days",k);getDay=async k=>(await getDoc(dayRef(k))).data()||null;setDay=(k,o)=>setDoc(dayRef(k),o);
+   let t,r,d;try{[t,r,d]=await Promise.all([getDoc(tR),getDoc(doc(db,"roster",u.email.toLowerCase())),getDoc(dR)])}
+   catch{$("#hn").textContent="تعذر تحميل البيانات. تأكدي من الاتصال ثم حدّثي الصفحة.";return}
    if(!r.exists()){$("#hn").textContent="لم يُربط الحساب بحلقة بعد، تواصلي مع الإدارة";return}
    T={...(t.exists()?t.data():{}),halaqa:r.data().halaqa};T.students??=[];
    if(!T.seeded&&r.data().students?.length){T.students=[...r.data().students];T.seeded=true;saveT({students:T.students,seeded:true})}
    saveT({halaqa:T.halaqa,email:u.email.toLowerCase(),name:r.data().name||""});
-   const d=await getDoc(dR);if(d.exists())D=d.data();D.s??={};start()});
+   if(d.exists())D=d.data();D.s??={};start()});
  }catch{$("#hn").textContent="تعذر الاتصال. تأكدي من firebase-config.js"}
 }
 </script></body></html>

@@ -14,11 +14,16 @@ button{background:#e6bd4f;color:#2a2100;font-weight:700;cursor:pointer}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #fff}
 a{color:#f6efdc}
 #err{color:#ffb4a8;min-height:1.2em}
+#ok{color:#9ff0cf}
+button:disabled{opacity:.6;cursor:wait}
+.lk{background:none;color:#f6efdc;text-decoration:underline;font-weight:400;padding:0}
+html{background:#0b2f36}
 </style></head><body>
 <form id="f"><h1>سبورة الحلقة</h1>
 <input id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="username" required>
 <input id="pw" type="password" placeholder="كلمة المرور" autocomplete="current-password" required>
-<button>دخول</button><div id="err"></div>
+<button id="go">دخول</button><div id="err" role="alert"></div><div id="ok" role="status"></div>
+<button type="button" id="fp" class="lk">نسيت كلمة المرور؟</button>
 <a id="demo" href="board.html?demo=1">معاينة تجريبية</a></form>
 <script type="module">
 import{CFG}from"./firebase-config.js";
@@ -26,11 +31,16 @@ const $=s=>document.querySelector(s);
 if(!CFG.apiKey)$("#err").textContent="الصقي إعدادات Firebase في ملف firebase-config.js";
 else{
  const V="https://www.gstatic.com/firebasejs/10.14.1/";
- const[{initializeApp},{getAuth,onAuthStateChanged,signInWithEmailAndPassword}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js")]);
+ const[{initializeApp},{getAuth,onAuthStateChanged,signInWithEmailAndPassword,sendPasswordResetEmail}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js")]);
  const auth=getAuth(initializeApp(CFG));
  onAuthStateChanged(auth,u=>{if(u)location.replace("board.html")});
- $("#f").onsubmit=async e=>{e.preventDefault();$("#err").textContent="";
-  try{await signInWithEmailAndPassword(auth,$("#em").value,$("#pw").value)}
-  catch{$("#err").textContent="تعذر الدخول. تأكدي من البريد وكلمة المرور."}};
+ const go=$("#go");
+ $("#f").onsubmit=async e=>{e.preventDefault();$("#err").textContent=$("#ok").textContent="";go.disabled=true;go.textContent="جارٍ الدخول…";
+  try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}
+  catch(x){$("#err").textContent=x?.code=="auth/network-request-failed"?"لا يوجد اتصال بالإنترنت.":x?.code=="auth/too-many-requests"?"محاولات كثيرة. انتظري قليلًا ثم حاولي مجددًا.":"تعذر الدخول. تأكدي من البريد وكلمة المرور.";go.disabled=false;go.textContent="دخول"}};
+ $("#fp").onclick=async()=>{const em=$("#em").value.trim();$("#err").textContent=$("#ok").textContent="";
+  if(!em){$("#err").textContent="اكتبي بريدك الإلكتروني أولًا ثم اضغطي «نسيت كلمة المرور».";$("#em").focus();return}
+  try{await sendPasswordResetEmail(auth,em);$("#ok").textContent="إن كان البريد مسجّلًا فستصلك رسالة لتعيين كلمة مرور جديدة."}
+  catch{$("#err").textContent="تعذر الإرسال. تأكدي من البريد والاتصال."}};
 }
 </script></body></html>
