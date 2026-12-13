@@ -66,6 +66,12 @@ button.sm{background:#ffffff26;color:var(--tx);font-weight:400}#wm{display:block
  #bt>.ck{width:auto;margin:0}#tl{flex-wrap:wrap}
  #hd{flex-wrap:nowrap!important;gap:8px}#hd>div:nth-child(2){flex:1;min-width:0}#tp{width:100%}#dt{font-size:.8rem;flex:none}#hd h1{font-size:1.15rem}#bg{flex:none}
 }
+#hot{display:none}
+#cn.isfs #bar{position:absolute;top:0;left:0;right:0;z-index:7;background:#efeadbf5;box-shadow:0 2px 12px #0004;padding-top:max(8px,env(safe-area-inset-top));transform:translateY(-105%);transition:transform .25s}
+#cn.isfs.showbar #bar{transform:none}
+#cn.isfs #hot{display:flex;justify-content:center;position:absolute;top:0;left:0;right:0;height:34px;z-index:6;cursor:pointer}
+#hot i{width:60px;height:6px;border-radius:3px;background:#0b3b4466;margin-top:max(8px,env(safe-area-inset-top))}
+@media(prefers-reduced-motion:reduce){#cn.isfs #bar{transition:none}}
 body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-index:50;display:flex!important;height:auto!important;min-height:0;margin:0;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}body.pfs #tabs{display:none!important}
 #rp{position:fixed;inset:0;background:#000a;z-index:20;display:grid;place-items:center;overflow:auto}#rp[hidden]{display:none}
 #rpc{background:#0b2f36;width:min(720px,96vw);max-height:94vh;overflow:auto;display:grid;gap:10px}
@@ -90,7 +96,7 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 <button id="rpb">التقارير والكؤوس</button>
 <button id="out">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٣ (٧)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div></div>
-<div id="cn"><div id="bar">
+<div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
 <input id="u" placeholder="رابط يوتيوب أو كانفا أو جوجل سلايدز" style="flex:1;min-width:140px"><button id="go">عرض</button>
 <button id="mu">المصحف</button><button id="bl">سبورة بيضاء</button><button id="fs" aria-label="ملء الشاشة" title="ملء الشاشة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
@@ -179,7 +185,11 @@ $("#mu").onclick=()=>show("https://www.islamicbook.ws/2/",false);$("#bl").onclic
 const IN='<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',OUT='<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>';
 /* ملء الشاشة: الطريقة الرسمية حيث تتوفر، وإلا (آيفون) نكبّر منطقة العرض لتغطي الشاشة كاملة */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;let pfs=false;
-const fsIcon=()=>$("#fs svg").innerHTML=(fsEl()||pfs)?IN:OUT;
+let bT;const fsIcon=()=>{const on=!!fsEl()||pfs;$("#fs svg").innerHTML=on?IN:OUT;$("#cn").classList.toggle("isfs",on);$("#cn").classList.remove("showbar")};
+/* في وضع التوسيع يختفي شريط الأزرار، ويظهر بالضغط أعلى الشاشة ثم يختفي بعد ٤ ثوانٍ من آخر استخدام */
+const barShow=()=>{if(!$("#cn").classList.contains("isfs"))return;$("#cn").classList.add("showbar");clearTimeout(bT);
+ bT=setTimeout(()=>{const b=$("#bar");if(b.matches(":hover")||b.contains(document.activeElement)&&document.activeElement.tagName=="INPUT")return barShow();$("#cn").classList.remove("showbar")},4000)};
+$("#hot").onclick=barShow;$("#hot").onmouseenter=barShow;$("#bar").addEventListener("pointerdown",barShow);$("#bar").addEventListener("input",barShow);
 const pseudoFs=on=>{pfs=on;document.body.classList.toggle("pfs",on);fsIcon()};
 $("#fs").onclick=async()=>{if(pfs)return pseudoFs(false);
  if(fsEl()){try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}return}
