@@ -33,6 +33,10 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff}
 #bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#0b3b4411}
 #stage{flex:1;position:relative}
 #stage>*{position:absolute;inset:0;width:100%;height:100%;border:0}
+#pdf{overflow:auto;background:#525659;padding:8px;-webkit-overflow-scrolling:touch}#pdf[hidden]{display:none}
+.pg{background:#fff;margin:0 auto 8px;max-width:1100px;width:100%;box-shadow:0 1px 4px #0006}.pg canvas{width:100%;height:100%;display:block}
+.pmsg{color:#fff;text-align:center;margin-top:40px}#cn.isfs #pgn{top:30px}
+#pgn{position:sticky;top:0;z-index:2;margin:0 auto 6px;width:max-content;background:#000b;color:#fff;padding:3px 12px;border-radius:20px;font-size:.9rem}
 #bt{grid-column:1/4;display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
 #bt>.card{flex:1;min-width:200px}
 .clk{font-size:1.9rem;font-weight:700}
@@ -100,7 +104,7 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
 <input id="u" placeholder="رابط يوتيوب أو كانفا أو جوجل سلايدز" style="flex:1;min-width:140px"><button id="go">عرض</button>
 <button id="mu">المصحف</button><button id="bl">سبورة بيضاء</button><button id="fs" aria-label="ملء الشاشة" title="ملء الشاشة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
-<div id="stage"><iframe id="view" hidden title="عرض" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><video id="vid" controls hidden></video></div></div>
+<div id="stage"><iframe id="view" hidden title="عرض" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><video id="vid" controls hidden></video><div id="pdf" hidden></div></div></div>
 <div id="fu" class="card"><h3>متابعة التميز</h3><small>★ حضور &nbsp;<span style="color:#ff8fc2">★</span> حفظ &nbsp;<span style="color:#b48cff">★</span> مراجعة</small><div id="fl"></div></div>
 <div id="bt">
 <div class="card" id="tl"><div class="tb tbT"><h3>المؤقت</h3><svg viewBox="0 0 100 100" width="110" aria-label="المؤقت"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff30" stroke-width="8"/><circle id="rg" cx="50" cy="50" r="44" fill="none" stroke="#e6bd4f" stroke-width="8" stroke-dasharray="276.5" stroke-dashoffset="0" transform="rotate(-90 50 50)"/><text id="tmo" x="50" y="57" text-anchor="middle" font-size="20" fill="#f6efdc">00:00</text></svg><br><input id="mn" type="number" min="1" value="5" style="width:60px"> د <button id="tm">ابدأ</button> <button id="tr">إعادة</button></div>
@@ -167,14 +171,37 @@ $("#tgO").onchange=e=>{const c=e.target.checked;$("#tl").classList.toggle("ov",c
 $("#add").onclick=()=>{const n=$("#nm").value.trim();if(!n||T.students.includes(n))return;T.students.push(n);$("#nm").value="";saveT({students:T.students});render()};
 $("#sws").innerHTML=BG.map((g,i)=>`<button class="sw" style="background:${g}" data-i="${i}" aria-label="خلفية ${i+1}"></button>`).join("");
 $("#sws").onclick=e=>{const b=e.target.closest("button");if(b){bg(+b.dataset.i);saveT({bg:+b.dataset.i});$("#bgx").click()}};
-const show=(src,v)=>{last=src;$("#view").hidden=v;$("#vid").hidden=!v;(v?$("#vid"):$("#view")).src=src;(v?$("#view"):$("#vid")).src=""};
-const blank=()=>{$("#view").hidden=$("#vid").hidden=true;$("#view").src="about:blank";$("#vid").removeAttribute("src")};
+const show=(src,v)=>{pdfClose();last=src;$("#view").hidden=v;$("#vid").hidden=!v;(v?$("#vid"):$("#view")).src=src;(v?$("#view"):$("#vid")).src=""};
+const blank=()=>{pdfClose();$("#view").hidden=$("#vid").hidden=true;$("#view").src="about:blank";$("#vid").removeAttribute("src")};
 const setImg=u=>{const st=document.body.style;st.backgroundImage=u?`url(${u})`:"";st.backgroundSize="cover";st.backgroundPosition="center"};
 try{setImg(localStorage.getItem("bgimg"))}catch{}
 $("#bgf").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,1600/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",.7);setImg(u);try{localStorage.setItem("bgimg",u)}catch{}};im.src=URL.createObjectURL(f)};
 $("#bgx").onclick=()=>{setImg("");try{localStorage.removeItem("bgimg")}catch{}};
 $("#pick").onclick=()=>$("#f").click();
-$("#f").onchange=e=>{const f=e.target.files[0];if(!f)return;if(/\.pptx?$/i.test(f.name)){alert("المتصفح لا يعرض PowerPoint مباشرة. احفظي العرض بصيغة PDF (ملف ثم تصدير ثم PDF) وارفعيه هنا، أو انشريه في Google Slides وألصقي رابطه في خانة الرابط.");e.target.value="";return}show(URL.createObjectURL(f),f.type.startsWith("video"))};
+/* ‏PDF على الجوال والآيباد: المتصفح يعرض صفحة واحدة فقط (آيفون) أو لا شيء (أندرويد)،
+   فنرسم كل الصفحات بمكتبة PDF.js. على الكمبيوتر نستخدم عارض المتصفح المدمج. */
+const PJ="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/";
+const PDFJS=()=>window.pdfjsLib?Promise.resolve(pdfjsLib):new Promise((ok,no)=>{const s=document.createElement("script");s.src=PJ+"pdf.min.js";
+ s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=PJ+"pdf.worker.min.js";ok(pdfjsLib)};s.onerror=no;document.head.appendChild(s)});
+const needPdfJs=()=>!navigator.pdfViewerEnabled||matchMedia("(hover:none)").matches;
+let pdfDoc=null,pdfObs=null;
+function pdfClose(){pdfObs?.disconnect();pdfObs=null;try{pdfDoc?.destroy()}catch{}pdfDoc=null;const b=$("#pdf");if(b){b.hidden=true;b.innerHTML=""}}
+async function renderPg(doc,d){if(d.dataset.r||doc!==pdfDoc)return;d.dataset.r=1;
+ try{const pg=await doc.getPage(+d.dataset.p),b=pg.getViewport({scale:1});d.style.aspectRatio=b.width+"/"+b.height;
+  const w=d.clientWidth||800,sc=Math.min(w*Math.min(devicePixelRatio||1,2)/b.width,Math.sqrt(5e6/(b.width*b.height)));
+  const v=pg.getViewport({scale:sc}),c=d.firstChild;c.width=Math.floor(v.width);c.height=Math.floor(v.height);
+  await pg.render({canvasContext:c.getContext("2d"),viewport:v}).promise}catch{}}
+async function showPdf(f){blank();last=null;const box=$("#pdf");box.hidden=false;box.innerHTML='<p class="pmsg">جارٍ فتح الملف…</p>';
+ let doc;try{const lib=await PDFJS();doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise}
+ catch{box.innerHTML='<p class="pmsg">تعذر فتح الملف. تأكدي من الاتصال بالإنترنت، أو أن الملف PDF سليم.</p>';return}
+ pdfDoc=doc;const b=(await doc.getPage(1)).getViewport({scale:1}),n=doc.numPages;
+ box.innerHTML=`<div id="pgn">صفحة 1 من ${n}</div>`+Array.from({length:n},(_,i)=>`<div class="pg" data-p="${i+1}" style="aspect-ratio:${b.width}/${b.height}"><canvas></canvas></div>`).join("");
+ pdfObs=new IntersectionObserver(es=>es.forEach(e=>{const d=e.target;if(e.isIntersecting)renderPg(doc,d);else if(d.dataset.r){const c=d.firstChild;c.width=c.height=0;delete d.dataset.r}}),{root:box,rootMargin:"150% 0px"});
+ const pgs=[...box.querySelectorAll(".pg")];pgs.forEach(d=>pdfObs.observe(d));
+ box.onscroll=()=>{const y=box.scrollTop+box.clientHeight/2;let k=1;for(const d of pgs){if(d.offsetTop<=y)k=+d.dataset.p;else break}$("#pgn").textContent=`صفحة ${k} من ${n}`};box.scrollTop=0}
+let pdfRT;addEventListener("resize",()=>{clearTimeout(pdfRT);pdfRT=setTimeout(()=>{if(!pdfDoc)return;$("#pdf").querySelectorAll(".pg[data-r]").forEach(d=>{delete d.dataset.r;renderPg(pdfDoc,d)})},300)});
+$("#f").onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value="";
+ if((f.type=="application/pdf"||/\.pdf$/i.test(f.name))&&needPdfJs())return showPdf(f);if(/\.pptx?$/i.test(f.name)){alert("المتصفح لا يعرض PowerPoint مباشرة. احفظي العرض بصيغة PDF (ملف ثم تصدير ثم PDF) وارفعيه هنا، أو انشريه في Google Slides وألصقي رابطه في خانة الرابط.");e.target.value="";return}show(URL.createObjectURL(f),f.type.startsWith("video"))};
 $("#go").onclick=()=>{let u=$("#u").value.trim(),m;if(!u)return;
  if(m=u.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/))u="https://www.youtube.com/embed/"+m[1];
  else if(m=u.match(/docs\.google\.com\/presentation\/d\/(e\/)?([\w-]+)/))u="https://docs.google.com/presentation/d/"+(m[1]||"")+m[2]+"/embed?start=false&loop=false";
