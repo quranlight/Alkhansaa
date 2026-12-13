@@ -66,6 +66,7 @@ button.sm{background:#ffffff26;color:var(--tx);font-weight:400}#wm{display:block
  #bt>.ck{width:auto;margin:0}#tl{flex-wrap:wrap}
  #hd{flex-wrap:nowrap!important;gap:8px}#hd>div:nth-child(2){flex:1;min-width:0}#tp{width:100%}#dt{font-size:.8rem;flex:none}#hd h1{font-size:1.15rem}#bg{flex:none}
 }
+body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-index:50;display:flex!important;height:auto!important;min-height:0;margin:0;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}body.pfs #tabs{display:none!important}
 #rp{position:fixed;inset:0;background:#000a;z-index:20;display:grid;place-items:center;overflow:auto}#rp[hidden]{display:none}
 #rpc{background:#0b2f36;width:min(720px,96vw);max-height:94vh;overflow:auto;display:grid;gap:10px}
 .rh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}#pi{width:min(300px,80%);border-radius:10px;margin:auto}
@@ -152,7 +153,7 @@ $("#pl").onchange=tog;$("#fl").onclick=tog;
 $("#tp").onchange=e=>{D.topic=e.target.value;saveD()};$("#tpc").onchange=e=>$("#tp").hidden=!e.target.checked;
 $("#bg").onclick=e=>{e.stopPropagation();$("#dr").hidden=!$("#dr").hidden};
 document.addEventListener("click",e=>{if(!$("#dr").hidden&&!e.target.closest("#dr"))$("#dr").hidden=true});
-document.addEventListener("keydown",e=>{if(e.key=="Escape"){$("#dr").hidden=true;$("#rp").hidden=true}});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){if(pfs)pseudoFs(false);$("#dr").hidden=true;$("#rp").hidden=true}});
 $("#rp").onclick=e=>{if(e.target.id=="rp")$("#rp").hidden=true};
 $("#tgT").onchange=e=>document.body.classList.toggle("show-tm",e.target.checked);
 $("#tgW").onchange=e=>document.body.classList.toggle("show-wh",e.target.checked);
@@ -176,8 +177,16 @@ $("#go").onclick=()=>{let u=$("#u").value.trim(),m;if(!u)return;
  show(u,false)};
 $("#mu").onclick=()=>show("https://www.islamicbook.ws/2/",false);$("#bl").onclick=blank;
 const IN='<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',OUT='<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>';
-$("#fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():$("#cn").requestFullscreen?.();
-document.onfullscreenchange=()=>$("#fs svg").innerHTML=document.fullscreenElement?IN:OUT;
+/* ملء الشاشة: الطريقة الرسمية حيث تتوفر، وإلا (آيفون) نكبّر منطقة العرض لتغطي الشاشة كاملة */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;let pfs=false;
+const fsIcon=()=>$("#fs svg").innerHTML=(fsEl()||pfs)?IN:OUT;
+const pseudoFs=on=>{pfs=on;document.body.classList.toggle("pfs",on);fsIcon()};
+$("#fs").onclick=async()=>{if(pfs)return pseudoFs(false);
+ if(fsEl()){try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}return}
+ const c=$("#cn"),f=c.requestFullscreen||c.webkitRequestFullscreen;
+ if(f){try{await f.call(c);await new Promise(r=>setTimeout(r,300));if(fsEl())return}catch{}}
+ pseudoFs(true)};
+document.addEventListener("fullscreenchange",fsIcon);document.addEventListener("webkitfullscreenchange",fsIcon);
 const pad=n=>String(n).padStart(2,"0");
 function tick(){const n=new Date();$("#clk").textContent=n.toLocaleTimeString("ar-SA",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Riyadh"});
  $("#dt").innerHTML=`<b>${n.toLocaleDateString("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"})}</b><br>${n.toLocaleDateString("ar-SA",{weekday:"long"})}`;
