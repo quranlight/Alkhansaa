@@ -2,6 +2,14 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>لوحة الإدارة</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2f36">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="السبورة">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--gold:#e6bd4f;--tx:#f6efdc;--card:#ffffff17;--ok:#4fd1a0;--no:#ff9a8a}
@@ -188,4 +196,5 @@ async function main(){
  $("#st").textContent=DEMO?"وضع المعاينة: بيانات تجريبية لا تُحفظ.":"مرحبًا، أنتِ الإدارة.";$("#app").hidden=false;
  await loadItems();drawGrid()}
 main().catch(()=>{$("#st").textContent="تعذر الاتصال. تأكدي من firebase-config.js."});
-</script></main></body></html>
+</script></main><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body></html>

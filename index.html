@@ -2,6 +2,14 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تسجيل الدخول</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2f36">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="السبورة">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -14,16 +22,13 @@ button{background:#e6bd4f;color:#2a2100;font-weight:700;cursor:pointer}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #fff}
 a{color:#f6efdc}
 #err{color:#ffb4a8;min-height:1.2em}
-#ok{color:#9ff0cf}
 button:disabled{opacity:.6;cursor:wait}
-.lk{background:none;color:#f6efdc;text-decoration:underline;font-weight:400;padding:0}
 html{background:#0b2f36}
 </style></head><body>
 <form id="f"><h1>سبورة الحلقة</h1>
 <input id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="username" required>
 <input id="pw" type="password" placeholder="كلمة المرور" autocomplete="current-password" required>
-<button id="go">دخول</button><div id="err" role="alert"></div><div id="ok" role="status"></div>
-<button type="button" id="fp" class="lk">نسيت كلمة المرور؟</button>
+<button id="go">دخول</button><div id="err" role="alert"></div>
 <a id="demo" href="board.html?demo=1">معاينة تجريبية</a></form>
 <script type="module">
 import{CFG}from"./firebase-config.js";
@@ -31,16 +36,13 @@ const $=s=>document.querySelector(s);
 if(!CFG.apiKey)$("#err").textContent="الصقي إعدادات Firebase في ملف firebase-config.js";
 else{
  const V="https://www.gstatic.com/firebasejs/10.14.1/";
- const[{initializeApp},{getAuth,onAuthStateChanged,signInWithEmailAndPassword,sendPasswordResetEmail}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js")]);
+ const[{initializeApp},{getAuth,onAuthStateChanged,signInWithEmailAndPassword}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js")]);
  const auth=getAuth(initializeApp(CFG));
  onAuthStateChanged(auth,u=>{if(u)location.replace("board.html")});
  const go=$("#go");
- $("#f").onsubmit=async e=>{e.preventDefault();$("#err").textContent=$("#ok").textContent="";go.disabled=true;go.textContent="جارٍ الدخول…";
+ $("#f").onsubmit=async e=>{e.preventDefault();$("#err").textContent="";go.disabled=true;go.textContent="جارٍ الدخول…";
   try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}
   catch(x){$("#err").textContent=x?.code=="auth/network-request-failed"?"لا يوجد اتصال بالإنترنت.":x?.code=="auth/too-many-requests"?"محاولات كثيرة. انتظري قليلًا ثم حاولي مجددًا.":"تعذر الدخول. تأكدي من البريد وكلمة المرور.";go.disabled=false;go.textContent="دخول"}};
- $("#fp").onclick=async()=>{const em=$("#em").value.trim();$("#err").textContent=$("#ok").textContent="";
-  if(!em){$("#err").textContent="اكتبي بريدك الإلكتروني أولًا ثم اضغطي «نسيت كلمة المرور».";$("#em").focus();return}
-  try{await sendPasswordResetEmail(auth,em);$("#ok").textContent="إن كان البريد مسجّلًا فستصلك رسالة لتعيين كلمة مرور جديدة."}
-  catch{$("#err").textContent="تعذر الإرسال. تأكدي من البريد والاتصال."}};
 }
-</script></body></html>
+</script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body></html>

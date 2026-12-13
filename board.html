@@ -2,11 +2,20 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>سبورة الحلقة</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2f36">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="السبورة">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:linear-gradient(160deg,#0b2f36,#14505a);--tx:#f6efdc;--card:#ffffff17;--gold:#e6bd4f}
 *{box-sizing:border-box}
 html{background:#0b2f36}
+body{min-height:100vh;min-height:100dvh}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#b3261e;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;max-width:92vw;text-align:center}#toast[hidden]{display:none}
 button:disabled{opacity:.55;cursor:wait}
 body{margin:0;font-family:Tajawal,sans-serif;background:var(--bg) fixed;color:var(--tx);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -40,6 +49,21 @@ h3{margin:0 0 6px}
 #bt>.ck{flex:none;width:300px;margin-inline-start:auto}
 #demo{background:var(--gold);color:#2a2100;text-align:center;padding:4px;font-weight:700}
 @media(max-width:900px){#app{display:block;height:auto}#app>*{margin-bottom:10px}#cn{height:70vh}#hd{flex-wrap:wrap}}
+/* تبويبات الجوال */
+#tabs{display:none}
+@media(max-width:900px){
+ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+ #tabs{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:15;gap:4px;background:#0b2f36f2;border-top:1px solid #ffffff2b;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ #tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;background:none;color:var(--tx);font-weight:400;font-size:.85rem}
+ #tabs button[aria-selected=true]{background:#ffffff1f;color:var(--gold);font-weight:700}
+ #tabs span{font-size:1.35rem;line-height:1}
+ #pr,#cn,#fu,#bt{display:none!important}
+ body[data-tab=pr] #pr,body[data-tab=fu] #fu{display:block!important}
+ body[data-tab=cn] #cn{display:flex!important;height:calc(100dvh - 200px);min-height:320px}
+ body[data-tab=bt] #bt{display:flex!important;flex-direction:column}
+ #bt>.ck{width:auto;margin:0}#tl{flex-wrap:wrap}
+ #hd{flex-wrap:nowrap!important;gap:8px}#hd>div:nth-child(2){flex:1;min-width:0}#tp{width:100%}#dt{font-size:.8rem;flex:none}#hd h1{font-size:1.15rem}#bg{flex:none}
+}
 #rp{position:fixed;inset:0;background:#000a;z-index:20;display:grid;place-items:center;overflow:auto}#rp[hidden]{display:none}
 #rpc{background:#0b2f36;width:min(720px,96vw);max-height:94vh;overflow:auto;display:grid;gap:10px}
 .rh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}#pi{width:min(300px,80%);border-radius:10px;margin:auto}
@@ -75,6 +99,12 @@ h3{margin:0 0 6px}
 <div id="wed" hidden><textarea id="wt" rows="6" style="width:100%;background:#fff;color:#123" aria-label="أسماء العجلة"></textarea><button id="wa">تطبيق</button> <button id="wn">رجوع للحاضرات</button></div></div></div>
 <div class="card ck"><h3>الساعة</h3><div class="clk" id="clk"></div><div id="mg"></div></div>
 </div></div>
+<nav id="tabs" role="tablist" aria-label="أقسام السبورة">
+<button role="tab" data-t="pr"><span aria-hidden="true">👥</span>الحاضرات</button>
+<button role="tab" data-t="cn"><span aria-hidden="true">📺</span>العرض</button>
+<button role="tab" data-t="fu"><span aria-hidden="true">⭐</span>التميز</button>
+<button role="tab" data-t="bt"><span aria-hidden="true">⏱</span>الأدوات</button>
+</nav>
 <div id="rp" hidden><div class="card" id="rpc">
 <div class="rh"><b>التقارير والكؤوس</b><button id="rpx" aria-label="إغلاق">✕</button></div>
 <div class="rh"><select id="rw"><option value="0">هذا الأسبوع</option><option value="1">الأسبوع الماضي</option></select>
@@ -111,6 +141,9 @@ function tog(e){const b=e.target.closest("input,button");if(!b||!b.dataset.n)ret
 /* نقل سجل الطالبة في الأيام السابقة (أسبوعان) حتى لا يضيع حضورها ونجومها بعد تعديل الاسم */
 async function renameDays(o,m){for(let i=1;i<=14;i++){const x=new Date();x.setDate(x.getDate()-i);const k=x.toLocaleDateString("en-CA");
  try{const d=await getDay(k);if(d?.s?.[o]&&!d.s[m]){d.s[m]=d.s[o];delete d.s[o];await setDay(k,d)}}catch{fail()}}}
+function setTab(t){document.body.dataset.tab=t;for(const x of $("#tabs").children)x.setAttribute("aria-selected",x.dataset.t==t);
+ if(t=="bt"&&!$("#tgT").checked&&!$("#tgW").checked){$("#tgT").click();$("#tgW").click()}scrollTo(0,0)}
+$("#tabs").onclick=e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.t)};setTab("pr");
 $("#pl").onchange=tog;$("#fl").onclick=tog;
 $("#tp").onchange=e=>{D.topic=e.target.value;saveD()};$("#tpc").onchange=e=>$("#tp").hidden=!e.target.checked;
 $("#bg").onclick=e=>{e.stopPropagation();$("#dr").hidden=!$("#dr").hidden};
@@ -258,4 +291,5 @@ if(demo){
    if(d.exists())D=d.data();D.s??={};start()});
  }catch{$("#hn").textContent="تعذر الاتصال. تأكدي من firebase-config.js"}
 }
-</script></body></html>
+</script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body></html>
