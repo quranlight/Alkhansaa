@@ -1,6 +1,6 @@
 // يجعل الموقع قابلًا للتثبيت ويفتح بسرعة. غيّري رقم الإصدار عند تعديل الملفات الثابتة.
-const C = "sabboura-v2";
-const SHELL = ["./", "index.html", "board.html", "admin.html", "firebase-config.js", "manifest.webmanifest", "sounds/tick.mp3", "sounds/bell.mp3",
+const C = "sabboura-v3";
+const SHELL = ["./", "index.html", "board.html", "admin.html", "firebase-config.js", "manifest.webmanifest", "sounds/bell.mp3",
   "icons/icon-192.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())) });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k != C).map(k => caches.delete(k)))).then(() => self.clients.claim())) });

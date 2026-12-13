@@ -96,7 +96,7 @@ button.sm{background:#ffffff26;color:var(--tx);font-weight:400}#wm{display:block
 <div id="stage"><iframe id="view" hidden title="عرض" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><video id="vid" controls hidden></video></div></div>
 <div id="fu" class="card"><h3>متابعة التميز</h3><small>★ حضور &nbsp;<span style="color:#ff8fc2">★</span> حفظ &nbsp;<span style="color:#b48cff">★</span> مراجعة</small><div id="fl"></div></div>
 <div id="bt">
-<div class="card" id="tl"><div class="tb tbT"><h3>المؤقت</h3><svg viewBox="0 0 100 100" width="110" aria-label="المؤقت"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff30" stroke-width="8"/><circle id="rg" cx="50" cy="50" r="44" fill="none" stroke="#e6bd4f" stroke-width="8" stroke-dasharray="276.5" stroke-dashoffset="0" transform="rotate(-90 50 50)"/><text id="tmo" x="50" y="57" text-anchor="middle" font-size="20" fill="#f6efdc">00:00</text></svg><br><input id="mn" type="number" min="1" value="5" style="width:60px"> د <label><input type="checkbox" id="tk" checked> تكتكة</label> <label><input type="checkbox" id="snd" checked> جرس</label> <button type="button" id="ts" aria-label="تجربة الجرس" title="تجربة الجرس">🔔</button> <button id="tm">ابدأ</button> <button id="tr">إعادة</button></div>
+<div class="card" id="tl"><div class="tb tbT"><h3>المؤقت</h3><svg viewBox="0 0 100 100" width="110" aria-label="المؤقت"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff30" stroke-width="8"/><circle id="rg" cx="50" cy="50" r="44" fill="none" stroke="#e6bd4f" stroke-width="8" stroke-dasharray="276.5" stroke-dashoffset="0" transform="rotate(-90 50 50)"/><text id="tmo" x="50" y="57" text-anchor="middle" font-size="20" fill="#f6efdc">00:00</text></svg><br><input id="mn" type="number" min="1" value="5" style="width:60px"> د <button id="tm">ابدأ</button> <button id="tr">إعادة</button></div>
 <div class="tb tbW"><h3>عجلة الأسماء</h3><small id="wm"></small><div id="wv"><i id="pt"></i><canvas id="cv" width="200" height="200"></canvas></div><button id="wh">دوّري العجلة</button> <button id="wr" aria-label="إعادة تعيين العجلة" title="إعادة تعيين">↻</button> <button id="we">✎ تعديل المشاركات</button> <b id="who"></b> <button id="ke" hidden>إبقاء</button> <button id="de" hidden>إبعاد الاسم</button>
 <div id="wed" hidden><p style="margin:6px 0">اختاري من يشارك في العجلة:</p><div id="wcl"></div>
 <input id="wx" placeholder="أسماء إضافية (افصلي بينها بفاصلة)" aria-label="أسماء إضافية" style="width:100%;margin:6px 0">
@@ -185,21 +185,19 @@ function tick(){const n=new Date();$("#clk").textContent=n.toLocaleTimeString("a
 tick();setInterval(tick,1000);
 async function maghrib(){try{const r=await(await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${CITY}&country=SA&method=4`)).json();
  const[h,m]=r.data.timings.Maghrib.split(":");mg=new Date();mg.setHours(h,m,0)}catch{}}
-/* الأصوات عبر Web Audio: التكتكة تُعزف لحظة تغيّر الثانية على الشاشة، والجرس عند الانتهاء */
+/* جرس انتهاء المؤقت (٥ ثوانٍ) عبر Web Audio */
 let AC=null,bellSrc=null;const SND={};
 const loadS=n=>fetch("sounds/"+n+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(x=>SND[n]=x).catch(()=>{});
-const audio=()=>{if(!AC){try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch{}try{AC=new(window.AudioContext||window.webkitAudioContext)();loadS("tick");loadS("bell")}catch{return null}}if(AC.state=="suspended")AC.resume().catch(()=>{});return AC};
+const audio=()=>{if(!AC){try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch{}try{AC=new(window.AudioContext||window.webkitAudioContext)();loadS("bell")}catch{return null}}if(AC.state=="suspended")AC.resume().catch(()=>{});return AC};
 const fb=()=>{const c=audio();if(!c)return;const o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+1.2)};
 const play=(n,v=1)=>{const c=audio();if(!c)return;const b=SND[n];if(!b){if(n=="bell")fb();return}
  const x=c.createBufferSource(),g=c.createGain();g.gain.value=v;x.buffer=b;x.connect(g);g.connect(c.destination);x.start();if(n=="bell"){bellSrc=x;x.onended=()=>{if(bellSrc==x)bellSrc=null}}};
 const stopSnd=()=>{try{bellSrc?.stop()}catch{}bellSrc=null};
-$("#ts").onclick=()=>{if(bellSrc){stopSnd();return}play("bell")};
 let tmr,tot=0,sec=0,run=false,end=0;
 const up=()=>{sec=Math.max(0,sec);$("#tmo").textContent=`${pad(Math.floor(sec/60))}:${pad(sec%60)}`;$("#rg").style.strokeDashoffset=tot?276.5*(1-sec/tot):0};
 const go2=()=>{run=true;$("#tm").textContent="إيقاف";end=Date.now()+sec*1000;
  tmr=setInterval(()=>{const r=Math.max(0,Math.ceil((end-Date.now())/1000));if(r==sec)return;sec=r;up();
-  if(sec>0){if($("#tk").checked)play("tick")}
-  else{clearInterval(tmr);run=false;tot=0;$("#tm").textContent="ابدأ";if($("#snd").checked)play("bell")}},50)};
+  if(sec<=0){clearInterval(tmr);run=false;tot=0;$("#tm").textContent="ابدأ";play("bell")}},50)};
 $("#tm").onclick=()=>{stopSnd();audio();if(run){clearInterval(tmr);run=false;$("#tm").textContent="استئناف";return}if(!tot||sec<=0){tot=sec=Math.max(1,Math.round(($("#mn").value||1)*60));up()}go2()};
 $("#tr").onclick=()=>{stopSnd();clearInterval(tmr);run=false;tot=sec=0;up();$("#tm").textContent="ابدأ"};
 const cv=$("#cv"),cx=cv.getContext("2d"),PAL=["#e6bd4f","#4fd1a0","#ff8fc2","#b48cff","#7aa7ff","#ff9f6b"];
