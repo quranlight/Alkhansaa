@@ -47,7 +47,13 @@ h3{margin:0 0 6px}
 .st button.on{background:#4fd1a0;color:#06281c}
 .pe{display:flex;gap:8px;align-items:center;padding:5px 0;font-size:1.1rem}
 .pe input{width:22px;height:22px}
-#dr{position:fixed;top:60px;left:10px;z-index:9;width:250px;background:#0b2f36;display:grid;gap:8px}
+#dr{position:fixed;top:60px;left:10px;z-index:18;width:280px;background:#0b2f36;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;overflow:auto;box-shadow:0 8px 30px #0008}
+#dr>*,.row>*{min-width:0}.row{display:flex;gap:6px}.row>*{flex:1}.row #nm{flex:2}
+.dh{font-size:.85rem;opacity:.75;margin-top:6px;border-top:1px solid #ffffff22;padding-top:8px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.fbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;background:var(--gold);color:#2a2100;font-weight:700;border-radius:10px;padding:7px 11px;cursor:pointer;text-align:center}
+.fbtn:focus-within{outline:3px solid #fff}
+@media(max-width:900px){#dr{left:10px;right:10px;width:auto}}
 .sw{width:28px;height:28px;padding:0;border:2px solid #fff}
 #tl{display:none}.show-tm #tl,.show-wh #tl{display:flex;gap:28px;align-items:center;justify-content:space-around;flex:1}.tb{display:none;text-align:center}.show-tm .tbT,.show-wh .tbW{display:block}#tl.ov{position:absolute;bottom:10px;left:10px;flex:none;z-index:5;color:var(--tx);background:#0b2f36ee}#wv{position:relative;width:190px;height:190px;margin:auto}#cv{width:190px;height:190px;border-radius:50%}#pt{position:absolute;top:-8px;left:50%;margin-left:-9px;border:9px solid transparent;border-top:16px solid #e6bd4f;border-bottom:0;z-index:2}#dr[hidden]{display:none}
 #bt>.ck{flex:none;width:300px;margin-inline-start:auto}
@@ -94,11 +100,14 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 <label><input type="checkbox" id="tgW"> عجلة الأسماء</label>
 <label><input type="checkbox" id="tgO"> الأدوات ضمن العرض</label>
 <label><input type="checkbox" id="tpc" checked> إظهار الموضوع</label>
+<div class="dh">الخلفية</div>
 <div id="sws" style="display:flex;gap:8px"></div>
-<label>خلفية من صورة <input type="file" id="bgf" accept="image/*"></label><button id="bgx">إزالة الصورة</button>
-<input id="nm" placeholder="اسم طالبة جديدة"><button id="add">إضافة طالبة</button>
-<button id="rpb">التقارير والكؤوس</button>
-<button id="out">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٣ (٧)</small></div>
+<div class="row"><label class="fbtn">🖼 صورة من الجهاز<input type="file" id="bgf" accept="image/*" class="vh"></label><button id="bgx" class="sm">إزالة الصورة</button></div>
+<div class="dh">الطالبات</div>
+<div class="row"><input id="nm" placeholder="اسم طالبة جديدة" aria-label="اسم طالبة جديدة"><button id="add">إضافة</button></div>
+<div class="dh"></div>
+<button id="rpb">🏆 التقارير والكؤوس</button>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٣ (٨)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -125,7 +134,7 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 <div class="rh"><select id="rw"><option value="0">هذا الأسبوع</option><option value="1">الأسبوع الماضي</option></select>
 <label>حد المواظبة <input id="th" type="number" value="4" min="1" max="4" style="width:56px"> أيام</label></div>
 <div class="rh"><label>القالب <select id="tps"></select></label><label><input type="checkbox" id="sn" checked> أسماء مختصرة (الأول والأخير)</label></div>
-<label>قالبك الخاص (اختياري) <input type="file" id="tpf" accept="image/*"></label> <button type="button" id="tpx">إزالة القالب</button>
+<div class="row"><label class="fbtn">🖼 قالبك الخاص (اختياري)<input type="file" id="tpf" accept="image/*" class="vh"></label><button type="button" id="tpx" class="sm">إزالة القالب</button></div>
 <div id="rl"></div>
 <div class="rh"><button id="g1">🏆 صورة المواظبات</button><button id="g2">🏆 صورة المتميزات</button><button id="xl">📊 تنزيل Excel (الحضور)</button></div>
 <canvas id="pc" width="900" height="1200" hidden></canvas><img id="pi" alt="الصورة" hidden>
@@ -161,7 +170,8 @@ function setTab(t){document.body.dataset.tab=t;for(const x of $("#tabs").childre
 $("#tabs").onclick=e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.t)};setTab("pr");
 $("#pl").onchange=tog;$("#fl").onclick=tog;
 $("#tp").onchange=e=>{D.topic=e.target.value;saveD()};$("#tpc").onchange=e=>$("#tp").hidden=!e.target.checked;
-$("#bg").onclick=e=>{e.stopPropagation();$("#dr").hidden=!$("#dr").hidden};
+$("#bg").onclick=e=>{e.stopPropagation();const d=$("#dr");d.hidden=!d.hidden;if(d.hidden)return;
+ const t=Math.round($("#bg").getBoundingClientRect().bottom+8),tb=$("#tabs").offsetHeight||0;d.style.top=t+"px";d.style.maxHeight=(innerHeight-t-tb-12)+"px"};
 document.addEventListener("click",e=>{if(!$("#dr").hidden&&!e.target.closest("#dr"))$("#dr").hidden=true});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){if(pfs)pseudoFs(false);$("#dr").hidden=true;$("#rp").hidden=true}});
 $("#rp").onclick=e=>{if(e.target.id=="rp")$("#rp").hidden=true};
