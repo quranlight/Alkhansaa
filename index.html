@@ -36,9 +36,12 @@ const $=s=>document.querySelector(s);
 if(!CFG.apiKey)$("#err").textContent="الصقي إعدادات Firebase في ملف firebase-config.js";
 else{
  const V="https://www.gstatic.com/firebasejs/10.14.1/";
- const[{initializeApp},{getAuth,onAuthStateChanged,signInWithEmailAndPassword}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js")]);
+ const[{initializeApp},{getAuth,onAuthStateChanged,signInWithEmailAndPassword},{getFirestore,doc,getDoc}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
  const auth=getAuth(initializeApp(CFG));
- onAuthStateChanged(auth,u=>{if(u)location.replace("board.html")});
+ /* الإدارة تذهب للوحة الإدارة مباشرة، والمعلمات للسبورة */
+ onAuthStateChanged(auth,async u=>{if(!u)return;$("#go").disabled=true;$("#go").textContent="جارٍ الدخول…";
+  let adm=false;try{adm=(await getDoc(doc(getFirestore(auth.app),"admins",u.uid))).exists()}catch{}
+  location.replace(adm?"admin.html":"board.html")});
  const go=$("#go");
  $("#f").onsubmit=async e=>{e.preventDefault();$("#err").textContent="";go.disabled=true;go.textContent="جارٍ الدخول…";
   try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}

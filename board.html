@@ -114,7 +114,8 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 <div class="row"><input id="nm" placeholder="اسم طالبة جديدة" aria-label="اسم طالبة جديدة"><button id="add">إضافة</button></div>
 <div class="dh"></div>
 <button id="rpb">🏆 التقارير والكؤوس</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٤ (١٠)</small></div>
+<button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٤ (١١)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -366,6 +367,7 @@ if(demo){
    const tR=doc(db,"teachers",u.uid),dR=doc(db,"teachers",u.uid,"days",key);
    saveT=o=>setDoc(tR,o,{merge:true}).catch(fail);saveD=()=>setDoc(dR,D).catch(fail);
    const dayRef=k=>doc(db,"teachers",u.uid,"days",k);getDay=async k=>(await getDoc(dayRef(k))).data()||null;setDay=(k,o)=>setDoc(dayRef(k),o);
+   getDoc(doc(db,"admins",u.uid)).then(x=>{if(x.exists())$("#adm").hidden=false}).catch(()=>{});
    let t,r,d;try{[t,r,d]=await Promise.all([getDoc(tR),getDoc(doc(db,"roster",u.email.toLowerCase())),getDoc(dR)])}
    catch{$("#hn").textContent="تعذر تحميل البيانات. تأكدي من الاتصال ثم حدّثي الصفحة.";return}
    if(!r.exists()){$("#hn").textContent="لم يُربط الحساب بحلقة بعد، تواصلي مع الإدارة";return}
