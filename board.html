@@ -13,6 +13,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:linear-gradient(160deg,#0b2f36,#14505a);--tx:#f6efdc;--card:#ffffff17;--gold:#e6bd4f}
+/* نص داكن فوق الخلفيات الفاتحة */
+body.lt{--tx:#10262b;--card:#ffffffd9}
+body.lt .card{box-shadow:0 1px 6px #0002}body.lt #hd input{box-shadow:inset 0 0 0 1px #0b3b4433}body.lt #hd h1,body.lt #wm{color:#7a5600}
+body.lt .st button,body.lt button.sm{background:#0b3b4418}
+body.lt #dr,body.lt #rpc,body.lt #tabs,body.lt #tl.ov{--tx:#f6efdc;--card:#ffffff17;color:var(--tx)}
+body.lt #dr button.sm,body.lt #rpc button.sm{background:#ffffff26}
 *{box-sizing:border-box}
 html{background:#0b2f36}
 body{min-height:100vh;min-height:100dvh}
@@ -102,19 +108,20 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 <label><input type="checkbox" id="tpc" checked> إظهار الموضوع</label>
 <div class="dh">الخلفية</div>
 <div id="sws" style="display:flex;gap:8px"></div>
+<label class="row" style="align-items:center">لون النص <select id="txc" aria-label="لون النص"><option value="auto">تلقائي حسب الخلفية</option><option value="light">أبيض</option><option value="dark">أسود</option></select></label>
 <div class="row"><label class="fbtn">🖼 صورة من الجهاز<input type="file" id="bgf" accept="image/*" class="vh"></label><button id="bgx" class="sm">إزالة الصورة</button></div>
 <div class="dh">الطالبات</div>
 <div class="row"><input id="nm" placeholder="اسم طالبة جديدة" aria-label="اسم طالبة جديدة"><button id="add">إضافة</button></div>
 <div class="dh"></div>
 <button id="rpb">🏆 التقارير والكؤوس</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٣ (٨)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٤ (٩)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
 <input id="u" placeholder="رابط يوتيوب أو كانفا أو جوجل سلايدز" style="flex:1;min-width:140px"><button id="go">عرض</button>
 <button id="mu">المصحف</button><button id="bl">سبورة بيضاء</button><button id="fs" aria-label="ملء الشاشة" title="ملء الشاشة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
 <div id="stage"><iframe id="view" hidden title="عرض" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><video id="vid" controls hidden></video><div id="pdf" hidden></div></div></div>
-<div id="fu" class="card"><h3>متابعة التميز</h3><small>★ حضور &nbsp;<span style="color:#ff8fc2">★</span> حفظ &nbsp;<span style="color:#b48cff">★</span> مراجعة</small><div id="fl"></div></div>
+<div id="fu" class="card"><h3>متابعة التميز</h3><small>★ حضور &nbsp;<span style="color:#ff8fc2">★★</span> حفظ متقن &nbsp;<span style="color:#ff8fc2">★</span> حفظ جيد &nbsp;<span style="color:#b48cff">★</span> مراجعة</small><div id="fl"></div></div>
 <div id="bt">
 <div class="card" id="tl"><div class="tb tbT"><h3>المؤقت</h3><svg viewBox="0 0 100 100" width="110" aria-label="المؤقت"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff30" stroke-width="8"/><circle id="rg" cx="50" cy="50" r="44" fill="none" stroke="#e6bd4f" stroke-width="8" stroke-dasharray="276.5" stroke-dashoffset="0" transform="rotate(-90 50 50)"/><text id="tmo" x="50" y="57" text-anchor="middle" font-size="20" fill="#f6efdc">00:00</text></svg><br><input id="mn" type="number" min="1" value="5" style="width:60px"> د <button id="tm">ابدأ</button> <button id="tr">إعادة</button></div>
 <div class="tb tbW"><h3>عجلة الأسماء</h3><small id="wm"></small><div id="wv"><i id="pt"></i><canvas id="cv" width="200" height="200"></canvas></div><button id="wh">دوّري العجلة</button> <button id="wr" aria-label="إعادة تعيين العجلة" title="إعادة تعيين">↻</button> <button id="we">✎ تعديل المشاركات</button> <b id="who"></b> <button id="ke" hidden>إبقاء</button> <button id="de" hidden>إبعاد الاسم</button>
@@ -155,13 +162,15 @@ function render(){setTimeout(()=>{try{draw()}catch{}});
  if(!T.halaqa){$("#hn").textContent="لم يُحدَّد اسم الحلقة لهذا الحساب";return}
  $("#hn").textContent=T.halaqa;$("#tp").value=D.topic||"";
  $("#pl").innerHTML=T.students.map(n=>`<label class="pe"><input type="checkbox" data-n="${E(n)}" data-k="a" ${D.s[n]?.a?"checked":""}>${E(n)}</label>`).join("")||"أضيفي الطالبات من القائمة ☰";
- $("#fl").innerHTML=[...T.students].sort((p,q)=>!!D.s[q]?.a-!!D.s[p]?.a).map(n=>{const s=D.s[n]||{},b=(k,l)=>`<button data-n="${E(n)}" data-k="${k}" class="${s[k]?"on":""}">${l}</button>`;
-  return`<div class="st"><b>${E(n)}</b> <span class="s">${stars(s)}</span><br>${b("f","حفظ بلا أخطاء")}${b("m","بأخطاء")}${b("r","مراجعة")}${b("e","✎")}${b("x","✕")}</div>`}).join("");
+ $("#fl").innerHTML=[...T.students].sort((p,q)=>(!!D.s[q]?.a-!!D.s[p]?.a)||(D.s[q]?.a?(D.s[q].t||0)-(D.s[p].t||0):0)).map(n=>{const s=D.s[n]||{},b=(k,l)=>`<button data-n="${E(n)}" data-k="${k}" class="${s[k]?"on":""}">${l}</button>`;
+  return`<div class="st"><b>${E(n)}</b> <span class="s">${stars(s)}</span><br>${b("f","حفظ متقن ★★")}${b("m","حفظ جيد ★")}${b("r","مراجعة")}${b("e","✎")}${b("x","✕")}</div>`}).join("");
 }
 function tog(e){const b=e.target.closest("input,button");if(!b||!b.dataset.n)return;const n=b.dataset.n,k=b.dataset.k,i=T.students.indexOf(n);
  if(k=="x"){if(!confirm("حذف "+n+"؟"))return;T.students.splice(i,1);delete D.s[n];saveT({students:T.students});saveD();return render()}
  if(k=="e"){const m=prompt("الاسم الجديد",n)?.trim();if(!m||T.students.includes(m))return;T.students[i]=m;if(D.s[n]){D.s[m]=D.s[n];delete D.s[n]}saveT({students:T.students});saveD();renameDays(n,m);return render()}
- D.s[n]??={};D.s[n][k]=!D.s[n][k];saveD();render()}
+ D.s[n]??={};const s=D.s[n];s[k]=!s[k];
+ if(k=="f"&&s.f)s.m=false;if(k=="m"&&s.m)s.f=false;if(k=="a"&&s.a)s.t=Date.now();
+ saveD();render()}
 /* نقل سجل الطالبة في الأيام السابقة (أسبوعان) حتى لا يضيع حضورها ونجومها بعد تعديل الاسم */
 async function renameDays(o,m){for(let i=1;i<=14;i++){const x=new Date();x.setDate(x.getDate()-i);const k=x.toLocaleDateString("en-CA");
  try{const d=await getDay(k);if(d?.s?.[o]&&!d.s[m]){d.s[m]=d.s[o];delete d.s[o];await setDay(k,d)}}catch{fail()}}}
@@ -184,9 +193,14 @@ $("#sws").onclick=e=>{const b=e.target.closest("button");if(b){bg(+b.dataset.i);
 const show=(src,v)=>{pdfClose();last=src;$("#view").hidden=v;$("#vid").hidden=!v;(v?$("#vid"):$("#view")).src=src;(v?$("#view"):$("#vid")).src=""};
 const blank=()=>{pdfClose();$("#view").hidden=$("#vid").hidden=true;$("#view").src="about:blank";$("#vid").removeAttribute("src")};
 const setImg=u=>{const st=document.body.style;st.backgroundImage=u?`url(${u})`:"";st.backgroundSize="cover";st.backgroundPosition="center"};
-try{setImg(localStorage.getItem("bgimg"))}catch{}
-$("#bgf").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,1600/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",.7);setImg(u);try{localStorage.setItem("bgimg",u)}catch{}};im.src=URL.createObjectURL(f)};
-$("#bgx").onclick=()=>{setImg("");try{localStorage.removeItem("bgimg")}catch{}};
+/* لون النص: تلقائي (داكن إذا كانت صورة الخلفية فاتحة) أو أبيض أو أسود */
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
+function applyTx(){const m=LS("txc")||"auto";const dark=m=="dark"||(m=="auto"&&!!LS("bgimg")&&+(LS("bglum")||0)>.58);document.body.classList.toggle("lt",dark);$("#txc").value=m}
+const lum=c=>{const t=document.createElement("canvas");t.width=t.height=24;const x=t.getContext("2d");x.drawImage(c,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;return s/(d.length/4)};
+$("#txc").onchange=e=>{LS("txc",e.target.value);applyTx()};
+try{setImg(localStorage.getItem("bgimg"))}catch{}applyTx();
+$("#bgf").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,1600/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",.7);setImg(u);LS("bglum",lum(c).toFixed(3));try{localStorage.setItem("bgimg",u)}catch{}applyTx()};im.src=URL.createObjectURL(f)};
+$("#bgx").onclick=()=>{setImg("");try{localStorage.removeItem("bgimg")}catch{}LS("bglum",null);applyTx()};
 $("#pick").onclick=()=>$("#f").click();
 /* ‏PDF على الجوال والآيباد: المتصفح يعرض صفحة واحدة فقط (آيفون) أو لا شيء (أندرويد)،
    فنرسم كل الصفحات بمكتبة PDF.js. على الكمبيوتر نستخدم عارض المتصفح المدمج. */
