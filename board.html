@@ -114,7 +114,7 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 <div class="row"><input id="nm" placeholder="اسم طالبة جديدة" aria-label="اسم طالبة جديدة"><button id="add">إضافة</button></div>
 <div class="dh"></div>
 <button id="rpb">🏆 التقارير والكؤوس</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٤ (٩)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٤ (١٠)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -158,11 +158,13 @@ let tT;const toast=m=>{const t=$("#toast");t.textContent=m;t.hidden=false;clearT
 const fail=()=>toast("تعذر الحفظ. تأكدي من الاتصال بالإنترنت، وستُحفظ التغييرات تلقائيًا عند عودته.");
 const bg=i=>document.body.style.setProperty("--bg",BG[i]||BG[0]);
 const stars=s=>`<span style="color:#ffb340">${s.a?"★":""}</span><span style="color:#ff8fc2">${s.f?"★★":""}${s.m?"★":""}</span><span style="color:#b48cff">${s.r?"★":""}</span>`;
+/* الحاضرات أولًا بترتيب وصولهن (الأحدث تحت من سبقها)، ثم الغائبات بالترتيب الأصلي */
+const byArr=()=>{const at=n=>D.s[n]?.a?(D.s[n].t||0):Infinity;return T.students.map((n,i)=>[n,i]).sort((x,y)=>(at(x[0])-at(y[0]))||(x[1]-y[1])).map(x=>x[0])};
 function render(){setTimeout(()=>{try{draw()}catch{}});
  if(!T.halaqa){$("#hn").textContent="لم يُحدَّد اسم الحلقة لهذا الحساب";return}
  $("#hn").textContent=T.halaqa;$("#tp").value=D.topic||"";
- $("#pl").innerHTML=T.students.map(n=>`<label class="pe"><input type="checkbox" data-n="${E(n)}" data-k="a" ${D.s[n]?.a?"checked":""}>${E(n)}</label>`).join("")||"أضيفي الطالبات من القائمة ☰";
- $("#fl").innerHTML=[...T.students].sort((p,q)=>(!!D.s[q]?.a-!!D.s[p]?.a)||(D.s[q]?.a?(D.s[q].t||0)-(D.s[p].t||0):0)).map(n=>{const s=D.s[n]||{},b=(k,l)=>`<button data-n="${E(n)}" data-k="${k}" class="${s[k]?"on":""}">${l}</button>`;
+ $("#pl").innerHTML=byArr().map(n=>`<label class="pe"><input type="checkbox" data-n="${E(n)}" data-k="a" ${D.s[n]?.a?"checked":""}>${E(n)}</label>`).join("")||"أضيفي الطالبات من القائمة ☰";
+ $("#fl").innerHTML=byArr().map(n=>{const s=D.s[n]||{},b=(k,l)=>`<button data-n="${E(n)}" data-k="${k}" class="${s[k]?"on":""}">${l}</button>`;
   return`<div class="st"><b>${E(n)}</b> <span class="s">${stars(s)}</span><br>${b("f","حفظ متقن ★★")}${b("m","حفظ جيد ★")}${b("r","مراجعة")}${b("e","✎")}${b("x","✕")}</div>`}).join("");
 }
 function tog(e){const b=e.target.closest("input,button");if(!b||!b.dataset.n)return;const n=b.dataset.n,k=b.dataset.k,i=T.students.indexOf(n);
