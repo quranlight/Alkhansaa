@@ -212,8 +212,8 @@ $("#xi").onchange=async e=>{const f=e.target.files[0];if(!f||!await xl())return;
 /* ---------- البدء ---------- */
 async function main(){
  api=await(DEMO?demo():live());
+ $("#out").onclick=async e=>{e.currentTarget.disabled=true;e.currentTarget.textContent="جارٍ الخروج…";try{await api.out()}catch(_){}location.replace("index.html")};
  const u=await api.user();if(!u)return location.replace("index.html");
- $("#out").onclick=()=>api.out();
  if(!await api.isAdmin(u)){$("#st").innerHTML=`هذا الحساب ليس إدارة. أنشئي في Firestore مجموعة <b>admins</b> ومستندًا معرّفه: <b dir="ltr">${E(u.uid)}</b> ثم حدّثي الصفحة.`;return}
  $("#st").textContent=DEMO?"وضع المعاينة: بيانات تجريبية لا تُحفظ.":"مرحبًا، أنتِ الإدارة.";$("#app").hidden=false;
  await loadItems();drawGrid()}
