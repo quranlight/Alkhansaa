@@ -37,10 +37,11 @@ else{
  const V="https://www.gstatic.com/firebasejs/10.14.1/";
  const[{initializeApp},{getAuth,onAuthStateChanged,signInWithEmailAndPassword},{getFirestore,doc,getDoc}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
  const auth=getAuth(initializeApp(CFG));
- /* الإدارة تذهب للوحة الإدارة مباشرة، والمعلمات للسبورة */
+ /* الإدارة للوحة الإدارة، والقسم الثقافي للوحته، والمعلمات للسبورة */
  onAuthStateChanged(auth,async u=>{if(!u)return;$("#go").disabled=true;$("#go").textContent="جارٍ الدخول…";
-  let adm=false;try{adm=(await getDoc(doc(getFirestore(auth.app),"admins",u.uid))).exists()}catch{}
-  location.replace(adm?"admin.html":"board.html")});
+  const db=getFirestore(auth.app),has=async(c,id)=>{try{return(await getDoc(doc(db,c,id))).exists()}catch{return false}};
+  const[adm,cul]=await Promise.all([has("admins",u.uid),has("culture",(u.email||"").toLowerCase())]);
+  location.replace(adm?"admin.html":cul?"culture.html":"board.html")});
  const go=$("#go");
  $("#f").onsubmit=async e=>{e.preventDefault();$("#err").textContent="";go.disabled=true;go.textContent="جارٍ الدخول…";
   try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}

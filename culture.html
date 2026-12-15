@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>القسم الثقافي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2f36">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="السبورة">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#e6bd4f;--tx:#f6efdc;--card:#ffffff17;--ok:#4fd1a0;--no:#ff9a8a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:#0b2f36}
+body{margin:0;min-height:100vh;font-family:Tajawal,Tahoma,sans-serif;background:linear-gradient(160deg,#0b2f36,#14505a) fixed;color:var(--tx);padding:20px}
+main{max-width:1100px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font:700 clamp(1.9rem,4vw,2.7rem) Amiri,serif;margin:0;color:var(--gold)}
+h2,h3{margin:0 0 10px}
+button,select,textarea,input{font:inherit;border:0;border-radius:10px;padding:9px 14px}
+button{background:var(--gold);color:#2a2100;font-weight:700;cursor:pointer}
+button.ghost{background:#ffffff26;color:var(--tx);font-weight:400}
+button:disabled{opacity:.55;cursor:wait}
+select,textarea,input{background:#fff;color:#123}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px}
+.tabs{display:flex;gap:6px;background:#ffffff12;padding:4px;border-radius:14px;margin-bottom:14px}
+.tabs button{flex:1;background:none;color:var(--tx);font-weight:400;padding:12px 6px;font-size:1.05rem}
+.tabs button[aria-selected=true]{background:var(--gold);color:#2a2100;font-weight:700}
+.f{display:grid;gap:12px}
+.f label{display:grid;gap:5px}.f small{opacity:.8}
+.f textarea{min-height:90px;resize:vertical}
+.seg{display:flex;gap:6px}.seg label{display:flex;align-items:center;gap:6px;background:#ffffff17;padding:8px 14px;border-radius:10px;cursor:pointer}
+.seg input{width:18px;height:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+/* المعاينة بنفس شكل السبورة */
+#pv{min-height:200px;background:linear-gradient(160deg,#0b2f36,#14505a);border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;border:2px solid #e6bd4f66}
+#pv .cl{font-size:.85rem;opacity:.8}#pv .ct{font:700 1.8rem Amiri,serif;color:var(--gold);line-height:1.4}
+#pv .cq{font-size:1.15rem;line-height:1.6;white-space:pre-line}#pv .cq b{color:var(--gold)}
+#pv img{max-width:100%;max-height:260px;border-radius:10px;object-fit:contain}
+#pv .em{opacity:.6}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;border-bottom:1px solid #ffffff2b;text-align:start;vertical-align:middle}
+th{color:var(--gold)}
+td img{max-height:56px;border-radius:6px}
+.y{color:var(--ok)}.n{color:var(--no)}
+#tops{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+#tops .card{margin:0}
+#tops h3{font:700 1.3rem Amiri,serif;color:var(--gold)}
+#tops ol{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+#tops li{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:#ffffff0d}
+#tops li.t{background:#e6bd4f26}
+#tops li span{white-space:nowrap}
+#tops small{opacity:.75}
+#msg{min-height:1.4em}
+#st{margin:20px 0;font-size:1.1rem}
+</style></head><body><main>
+<header><h1>القسم الثقافي</h1>
+<div class="bar"><a id="adm" href="admin.html" hidden><button class="ghost" tabindex="-1">لوحة الإدارة</button></a><button id="out" class="ghost">خروج</button></div></header>
+<div id="st">جارٍ التحقق…</div>
+<div id="app" hidden>
+<div class="tabs" role="tablist"><button role="tab" data-v="val" aria-selected="true">🌿 قيمة الأسبوع</button><button role="tab" data-v="top" aria-selected="false">🌟 المتميزات</button></div>
+
+<section id="vval">
+ <div class="card two">
+  <div class="f">
+   <label>الحلقة <select id="tg"></select><small>القيمة الخاصة بحلقة تظهر لها بدل القيمة العامة.</small></label>
+   <div class="seg" role="radiogroup" aria-label="نوع المحتوى"><label><input type="radio" name="md" value="t" checked> نص</label><label><input type="radio" name="md" value="i"> صورة من تصميمك</label></div>
+   <div id="ft" class="f">
+    <label>القيمة الأخلاقية / موضوع الدرس الثقافي <small>(اختياري)</small><input id="ti" maxlength="80"></label>
+    <label>سؤال الأسبوع <small>(اختياري)</small><textarea id="tq" maxlength="400"></textarea></label>
+   </div>
+   <div id="fi" class="f" hidden>
+    <label>الصورة <input type="file" id="im" accept="image/*"></label>
+    <label>وصف قصير للصورة <small>(اختياري)</small><input id="ia" maxlength="80"></label>
+   </div>
+   <label>تبقى على السبورة حتى <input type="date" id="te"><small id="teh"></small></label>
+   <div class="bar"><button id="pub">نشر على السبورة</button><button id="del" class="ghost" hidden>إزالة من السبورة</button></div>
+   <div id="msg" role="status"></div>
+  </div>
+  <div><h3>المعاينة</h3><div id="pv"></div><p><small>تظهر في السبورة أسفل شاشة العرض، وتختفي تلقائيًا عند استخدام المؤقت أو العجلة ثم تعود.</small></p></div>
+ </div>
+ <div class="card"><h2>المنشور حاليًا</h2><div class="scroll"><table id="ls"></table></div></div>
+</section>
+
+<section id="vtop" hidden>
+ <div class="card bar"><label>الأسبوع <select id="wo"></select></label><button id="tx" class="ghost">📊 Excel المتميزات</button><small>مرتبة حسب النجوم: حضور ★، حفظ متقن ★★، حفظ جيد ★، مراجعة ★</small></div>
+ <div id="tops"></div>
+</section>
+</div>
+<script type="module">
+const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cnt=s=>(s.a?1:0)+(s.f?2:0)+(s.m?1:0)+(s.r?1:0);
+const today=()=>new Date().toLocaleDateString("en-CA");
+const hj=(d,o)=>new Date(d+"T12:00:00").toLocaleDateString("ar-SA-u-ca-islamic-umalqura",o||{weekday:"long",day:"numeric",month:"long"});
+const weekDates=o=>{const d=new Date();d.setDate(d.getDate()-d.getDay()-7*o);return[0,1,2,3].map(i=>{const x=new Date(d);x.setDate(d.getDate()+i);return x.toLocaleDateString("en-CA")})};
+/* نهاية الأسبوع: السبت. ما يُنشر يوم الجمعة أو السبت يبقى للأسبوع القادم */
+const weekEnd=()=>{const d=new Date();let k=6-d.getDay();if(d.getDay()>=5)k+=7;d.setDate(d.getDate()+k);return d.toLocaleDateString("en-CA")};
+const nid=h=>h?"h|"+h.replace(/\//g,"∕"):"all";
+const XL=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+
+let F,db,HAL=[],ITEMS=[],NOTES={},IMG=null;
+const{CFG}=await import("./firebase-config.js"),V="https://www.gstatic.com/firebasejs/10.14.1/";
+const[{initializeApp},{getAuth,onAuthStateChanged,signOut}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js")]);
+F=await import(V+"firebase-firestore.js");
+const auth=getAuth(initializeApp(CFG));db=F.getFirestore(auth.app);
+$("#out").onclick=async e=>{e.currentTarget.disabled=true;e.currentTarget.textContent="جارٍ الخروج…";try{await signOut(auth)}catch{}location.replace("index.html")};
+const u=await new Promise(r=>{const x=onAuthStateChanged(auth,v=>{x();r(v)})});
+if(!u)location.replace("index.html");
+else{
+ const has=async(c,id)=>{try{return(await F.getDoc(F.doc(db,c,id))).exists()}catch{return false}};
+ const[cul,adm]=await Promise.all([has("culture",(u.email||"").toLowerCase()),has("admins",u.uid)]);
+ if(!cul&&!adm)$("#st").innerHTML=`هذا الحساب ليس من القسم الثقافي. تضيفه الإدارة من لوحة الإدارة ← المعلمات والحلقات ← القسم الثقافي.`;
+ else{$("#adm").hidden=!adm;$("#st").textContent="جارٍ التحميل…";
+  init().then(()=>{$("#st").hidden=true;$("#app").hidden=false}).catch(()=>{$("#st").textContent="تعذر تحميل البيانات. تأكدي من الاتصال ثم حدّثي الصفحة."})}
+}
+
+async function init(){
+ const[ts,rs]=await Promise.all([F.getDocs(F.collection(db,"teachers")),F.getDocs(F.collection(db,"roster"))]);
+ ITEMS=ts.docs.map(d=>({uid:d.id,...d.data()})).filter(t=>t.halaqa).map(t=>({uid:t.uid,h:t.halaqa,students:t.students||[]}));
+ const seen=new Set(ITEMS.map(i=>i.h));rs.docs.forEach(d=>{const r=d.data();if(r.halaqa&&!seen.has(r.halaqa)){seen.add(r.halaqa);ITEMS.push({uid:null,h:r.halaqa,students:r.students||[]})}});
+ ITEMS.sort((a,b)=>a.h.localeCompare(b.h,"ar",{numeric:true}));HAL=ITEMS.map(i=>i.h);
+ $("#tg").innerHTML=`<option value="">جميع الحلقات</option>`+HAL.map(h=>`<option value="${E(h)}">${E(h)}</option>`).join("");
+ $("#wo").innerHTML=[0,1,2,3].map(i=>{const d=weekDates(i);return`<option value="${i}">${["هذا الأسبوع","الأسبوع الماضي"][i]||"قبل "+i+" أسابيع"} (${hj(d[0],{day:"numeric",month:"long"})} – ${hj(d[3],{day:"numeric",month:"long"})})</option>`}).join("");
+ await loadNotes();loadForm()}
+
+/* ---------- قيمة الأسبوع ---------- */
+async function loadNotes(){const q=await F.getDocs(F.collection(db,"notices"));NOTES={};q.docs.forEach(d=>NOTES[d.id]=d.data());drawList()}
+const isLive=n=>n&&(n.title||n.q||n.img)&&(!n.end||n.end>=today());
+function drawList(){const ids=["all",...HAL.map(nid)].filter(i=>NOTES[i]);
+ const hn=id=>id=="all"?"جميع الحلقات":HAL.find(h=>nid(h)==id)||id.slice(2);
+ $("#ls").innerHTML=ids.length?`<tr><th>الحلقة</th><th>المحتوى</th><th>حتى</th><th>الحالة</th><th></th></tr>`+ids.map(id=>{const n=NOTES[id];
+  return`<tr><td>${E(hn(id))}</td><td>${n.img?`<img src="${E(n.img)}" alt="">`:`<b>${E(n.title||"")}</b>${n.q?`<br><small>${E(n.q)}</small>`:""}`}</td><td>${n.end?hj(n.end):"—"}</td>
+  <td>${isLive(n)?'<span class="y">ظاهرة</span>':'<span class="n">منتهية</span>'}</td><td class="bar"><button class="ghost" data-e="${E(id)}">تعديل</button><button class="ghost" data-d="${E(id)}">إزالة</button></td></tr>`}).join(""):"<tr><td>لا يوجد شيء منشور حاليًا.</td></tr>"}
+$("#ls").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.e||b.dataset.d;
+ const h=id=="all"?"":HAL.find(x=>nid(x)==id)??"";$("#tg").value=h;loadForm();if(b.dataset.d)$("#del").click();else scrollTo({top:0,behavior:"smooth"})};
+const md=()=>document.querySelector("[name=md]:checked").value;
+function setMd(v){document.querySelector(`[name=md][value=${v}]`).checked=true;$("#ft").hidden=v!="t";$("#fi").hidden=v!="i";pv()}
+function loadForm(){const n=NOTES[nid($("#tg").value)];IMG=n?.img||null;$("#im").value="";
+ $("#ti").value=n?.img?"":n?.title||"";$("#tq").value=n?.q||"";$("#ia").value=n?.img?n.title||"":"";
+ $("#te").value=n&&isLive(n)&&n.end?n.end:weekEnd();$("#te").min=today();$("#del").hidden=!n;$("#msg").textContent="";setMd(n?.img?"i":"t");teh()}
+function cur(){return md()=="i"?{img:IMG,title:$("#ia").value.trim(),q:""}:{img:null,title:$("#ti").value.trim(),q:$("#tq").value.trim()}}
+function pv(){const n=cur(),p=$("#pv");
+ p.innerHTML=n.img?`<img src="${E(n.img)}" alt="">`:(n.title||n.q)?`<div class="cl">🌿 قيمة الأسبوع</div>${n.title?`<div class="ct">${E(n.title)}</div>`:""}${n.q?`<div class="cq"><b>سؤال الأسبوع:</b> ${E(n.q)}</div>`:""}`:
+  `<span class="em">${md()=="i"?"اختاري صورة لتظهر هنا":"اكتبي القيمة أو السؤال لتظهر هنا"}</span>`}
+const teh=()=>{const v=$("#te").value;$("#teh").textContent=v?"تُخفى تلقائيًا بعد "+hj(v)+"، أو عند إزالتها.":""};
+$("#tg").onchange=loadForm;$("#te").onchange=teh;
+document.querySelectorAll("[name=md]").forEach(r=>r.onchange=()=>setMd(r.value));
+["#ti","#tq","#ia"].forEach(s=>$(s).oninput=pv);
+/* تصغير الصورة لتناسب قاعدة البيانات (أقل من ٧٠٠ ك.ب تقريبًا) */
+$("#im").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();
+ im.onload=()=>{let w=Math.min(1400,im.width),q=.85,u;const c=document.createElement("canvas");
+  do{const k=w/im.width;c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+   u=c.toDataURL("image/jpeg",q);if(q>.6)q-=.1;else w=Math.round(w*.8)}while(u.length>700000&&w>300);
+  IMG=u;URL.revokeObjectURL(im.src);pv()};
+ im.onerror=()=>{$("#msg").textContent="تعذر قراءة الصورة. جربي صورة بصيغة JPG أو PNG."};im.src=URL.createObjectURL(f)};
+$("#pub").onclick=async()=>{const n=cur(),end=$("#te").value,b=$("#pub");
+ if(!n.img&&!n.title&&!n.q){$("#msg").textContent=md()=="i"?"اختاري صورة أولًا.":"اكتبي القيمة أو السؤال أولًا.";return}
+ if(!end||end<today()){$("#msg").textContent="اختاري تاريخًا من اليوم فصاعدًا.";return}
+ b.disabled=true;$("#msg").textContent="جارٍ النشر…";
+ try{const id=nid($("#tg").value);const o={...n,end,at:Date.now(),by:u.email||""};await F.setDoc(F.doc(db,"notices",id),o);NOTES[id]=o;drawList();$("#del").hidden=false;
+  $("#msg").textContent="✔ نُشرت، وستظهر على السبورة خلال ثوانٍ."}
+ catch{$("#msg").textContent="تعذر النشر. تأكدي من الاتصال، ومن أن الصورة ليست كبيرة جدًا."}finally{b.disabled=false}};
+$("#del").onclick=async()=>{const id=nid($("#tg").value),h=$("#tg").value||"جميع الحلقات";if(!confirm("إزالة المنشور من سبورة: "+h+"؟"))return;
+ try{await F.deleteDoc(F.doc(db,"notices",id));delete NOTES[id];drawList();loadForm();$("#msg").textContent="✔ أُزيلت من السبورة."}
+ catch{$("#msg").textContent="تعذرت الإزالة. تأكدي من الاتصال."}};
+
+/* ---------- المتميزات ---------- */
+const CACHE={};
+async function stars(it,o){const k=it.h+"|"+o;if(CACHE[k])return CACHE[k];
+ const days=it.uid?await Promise.all(weekDates(o).map(async d=>{const x=await F.getDoc(F.doc(db,"teachers",it.uid,"days",d));return x.exists()?x.data():null})):[];
+ return CACHE[k]=it.students.map(n=>{const o={n,s:0,f:0,m:0,r:0};days.forEach(d=>{const x=d?.s?.[n];if(!x)return;o.s+=cnt(x);if(x.f)o.f++;if(x.m)o.m++;if(x.r)o.r++});return o}).sort((a,b)=>b.s-a.s)}
+async function drawTops(){const o=+$("#wo").value;$("#tops").textContent="جارٍ الحساب…";
+ try{const all=await Promise.all(ITEMS.map(it=>stars(it,o)));
+  $("#tops").innerHTML=ITEMS.map((it,i)=>{const r=all[i].filter(x=>x.s>0),top=r.slice(0,3).map(x=>x.s);
+   return`<div class="card"><h3>${E(it.h)}</h3>${r.length?`<ol>${r.map((x,j)=>`<li class="${j<3?"t":""}"><b>${j<3?["🥇","🥈","🥉"][j]+" ":""}${E(x.n)}</b><span>★ ${x.s}</span></li>`).join("")}</ol>`:"<small>لا توجد نجوم في هذا الأسبوع بعد.</small>"}</div>`}).join("")||"لا توجد حلقات."}
+ catch{$("#tops").textContent="تعذر التحميل. تأكدي من الاتصال."}}
+$("#wo").onchange=drawTops;
+$("#tx").onclick=async()=>{try{await XL()}catch{alert("تعذر تحميل أداة Excel. تأكدي من الاتصال بالإنترنت.");return}
+ const o=+$("#wo").value,all=await Promise.all(ITEMS.map(it=>stars(it,o))),wl=$("#wo").selectedOptions[0].textContent;
+ const rows=[];ITEMS.forEach((it,i)=>all[i].forEach((x,j)=>rows.push([it.h,j+1,x.n,x.f,x.m,x.r,x.s])));
+ const ws=XLSX.utils.aoa_to_sheet([["المتميزات: "+wl],[],["الحلقة","الترتيب","الطالبة","حفظ متقن","حفظ جيد","مراجعة","مجموع النجوم"],...rows]);
+ ws["!cols"]=[{wch:26},{wch:8},{wch:24},{wch:10},{wch:10},{wch:10},{wch:13}];
+ const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"المتميزات");XLSX.writeFile(wb,"المتميزات.xlsx")};
+
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;
+ document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x==b));$("#vval").hidden=v!="val";$("#vtop").hidden=v!="top";if(v=="top")drawTops()};
+</script></main><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body></html>

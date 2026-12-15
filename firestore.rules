@@ -1,0 +1,39 @@
+rules_version = '2';
+// قواعد قاعدة بيانات سبورة الحلقة
+// المعلمة: تقرأ وتكتب بياناتها فقط، وتقرأ سطرها في roster.
+// الإدارة (admins): تقرأ كل شيء، وتدير roster وحسابات القسم الثقافي.
+// القسم الثقافي (culture): يقرأ بيانات الحلقات، وينشر قيمة الأسبوع (notices).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function myEmail() { return signed() && request.auth.token.email != null ? request.auth.token.email.lower() : ""; }
+    function isAdmin() { return signed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function isCulture() { return myEmail() != "" && exists(/databases/$(database)/documents/culture/$(myEmail())); }
+
+    match /admins/{uid} {
+      allow read: if signed() && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /culture/{email} {
+      allow get: if signed() && (myEmail() == email || isAdmin());
+      allow list, write: if isAdmin();
+    }
+    match /roster/{email} {
+      allow read: if signed() && (myEmail() == email || isAdmin() || isCulture());
+      allow write: if isAdmin();
+    }
+    match /teachers/{uid} {
+      allow read: if signed() && (request.auth.uid == uid || isAdmin() || isCulture());
+      allow write: if signed() && request.auth.uid == uid;
+      match /days/{day} {
+        allow read: if signed() && (request.auth.uid == uid || isAdmin() || isCulture());
+        allow write: if signed() && request.auth.uid == uid;
+      }
+    }
+    match /notices/{id} {
+      allow read: if signed();
+      allow delete: if isCulture() || isAdmin();
+      allow create, update: if isCulture() || isAdmin();
+    }
+  }
+}

@@ -56,7 +56,7 @@ th{color:var(--gold)}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
 </style></head><body><main>
 <header><h1>لوحة الإدارة</h1>
-<div class="bar"><label>الأسبوع <select id="wo"></select></label><a href="board.html"><button class="ghost" tabindex="-1">السبورة</button></a><button id="out" class="ghost">خروج</button></div></header>
+<div class="bar"><label>الأسبوع <select id="wo"></select></label><a href="board.html"><button class="ghost" tabindex="-1">السبورة</button></a><a href="culture.html"><button class="ghost" tabindex="-1">القسم الثقافي</button></a><button id="out" class="ghost">خروج</button></div></header>
 <div id="st">جارٍ التحقق…</div>
 <div id="app" hidden>
 <button id="bk" class="ghost" hidden style="margin-bottom:14px">→ رجوع</button>
@@ -78,6 +78,10 @@ th{color:var(--gold)}
  <p>أو ارفعي ملف Excel: الأعمدة بالترتيب <b>البريد | الحلقة | المعلمة | الطالبة</b> (صف لكل طالبة، والصف الأول عناوين، ويكفي البريد في أول صف لكل حلقة).</p>
  <input type="file" id="xi" accept=".xlsx,.xls,.csv" aria-label="ملف Excel"></div>
  <div class="card"><h3>المحفوظ حاليًا</h3><div class="scroll"><table id="ls"></table></div></div>
+ <div class="card"><h2>حسابات القسم الثقافي</h2>
+ <p>هذه الحسابات تدخل على لوحة القسم الثقافي: تنشر قيمة الأسبوع وسؤاله على سبورات الحلقات، وترى المتميزات فقط. أنشئي الحساب أولًا في Firebase (Authentication) ثم أضيفي بريده هنا.</p>
+ <div class="bar"><input id="ce" type="email" dir="ltr" placeholder="culture@alkhansaa.com" aria-label="بريد القسم الثقافي" style="background:#fff;color:#123;min-width:240px"><button id="ca">إضافة</button> <span id="cm"></span></div>
+ <div class="scroll"><table id="cl"></table></div></div>
 </section>
 </div>
 
@@ -97,7 +101,7 @@ const XL=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=documen
 /* ---------- طبقة البيانات ---------- */
 async function live(){
  const{CFG}=await import("./firebase-config.js"),V="https://www.gstatic.com/firebasejs/10.14.1/";
- const[{initializeApp},{getAuth,onAuthStateChanged,signOut},{getFirestore,doc,getDoc,setDoc,getDocs,collection}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
+ const[{initializeApp},{getAuth,onAuthStateChanged,signOut},{getFirestore,doc,getDoc,setDoc,getDocs,collection,deleteDoc}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
  const auth=getAuth(initializeApp(CFG)),db=getFirestore(auth.app);
  return{user:()=>new Promise(r=>onAuthStateChanged(auth,r)),
   isAdmin:async u=>{try{return(await getDoc(doc(db,"admins",u.uid))).exists()}catch{return false}},
@@ -105,6 +109,8 @@ async function live(){
   roster:async()=>(await getDocs(collection(db,"roster"))).docs.map(d=>({id:d.id,...d.data()})),
   day:async(uid,d)=>{const x=await getDoc(doc(db,"teachers",uid,"days",d));return x.exists()?x.data():null},
   setRoster:(e,o)=>setDoc(doc(db,"roster",e),o),
+  culture:async()=>(await getDocs(collection(db,"culture"))).docs.map(d=>d.id),
+  addCulture:e=>setDoc(doc(db,"culture",e),{at:Date.now()}),delCulture:e=>deleteDoc(doc(db,"culture",e)),
   out:()=>signOut(auth)}}
 
 /* ---------- الحالة ---------- */
@@ -189,7 +195,14 @@ $("#ax").onclick=async()=>{if(!await xl())return;const rs=await Promise.all(ITEM
 /* ---------- ربط المعلمات ---------- */
 async function listRoster(){const q=await api.roster();
  $("#ls").innerHTML=`<tr><th>البريد</th><th>الحلقة</th><th>المعلمة</th></tr>`+q.map(d=>`<tr><td dir="ltr">${E(d.id)}</td><td>${E(d.halaqa||"")}</td><td>${E(d.name||"")}</td></tr>`).join("")}
-async function openSet(){show("set");$("#ls").textContent="…";try{await listRoster()}catch{$("#ls").textContent="تعذر القراءة"}}
+async function openSet(){show("set");$("#ls").textContent="…";try{await listRoster()}catch{$("#ls").textContent="تعذر القراءة"}listCulture()}
+async function listCulture(){$("#cl").textContent="…";try{const q=await api.culture();
+ $("#cl").innerHTML=q.length?q.map(e=>`<tr><td dir="ltr">${E(e)}</td><td><button class="ghost" data-c="${E(e)}">حذف</button></td></tr>`).join(""):"<tr><td>لا توجد حسابات بعد.</td></tr>"}
+ catch{$("#cl").innerHTML="<tr><td>تعذرت القراءة. تأكدي من تحديث قواعد Firestore.</td></tr>"}}
+$("#ca").onclick=async()=>{const e=$("#ce").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+$/.test(e)){$("#cm").textContent="اكتبي بريدًا صحيحًا.";return}
+ try{await api.addCulture(e);$("#ce").value="";$("#cm").textContent="✔ أُضيف.";listCulture()}catch{$("#cm").textContent="تعذر الحفظ. تأكدي من تحديث قواعد Firestore."}};
+$("#cl").onclick=async e=>{const b=e.target.closest("[data-c]");if(!b||!confirm("حذف صلاحية القسم الثقافي عن "+b.dataset.c+"؟"))return;
+ try{await api.delCulture(b.dataset.c);listCulture()}catch{$("#cm").textContent="تعذر الحذف."}};
 const save=async rows=>{let n=0;for(const[e,h,t,st]of rows){if(!e||!h)continue;const o={halaqa:h,name:t||""};if(st?.length)o.students=st;await api.setRoster(e.toLowerCase(),o);n++}await loadItems();drawGrid();return n};
 $("#sv").onclick=async()=>{const rows=$("#tx").value.split("\n").map(l=>{const x=l.split("|").map(v=>v.trim());return[x[0],x[1],x[2],(x[3]||"").split(/[،,]/).map(v=>v.trim()).filter(Boolean)]});
  $("#msg").textContent=`تم حفظ ${await save(rows)} معلمة.`;listRoster()};

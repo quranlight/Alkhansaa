@@ -97,6 +97,14 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 .rrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:#ffffff0f;cursor:pointer;font-size:1.05rem}
 .rrow input{width:22px;height:22px;flex:none}.rrow.on{background:#4fd1a033;outline:1px solid #4fd1a088}
 .rrow small{margin-inline-start:auto;background:#ffffff1f;border-radius:20px;padding:2px 10px;white-space:nowrap}
+/* قيمة الأسبوع من القسم الثقافي: تختفي عند استخدام المؤقت أو العجلة */
+#cul{flex:2;min-width:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;border:2px solid #e6bd4f66}#cul[hidden]{display:none}
+#cul .cl{font-size:.85rem;opacity:.8}#cul .ct{font:700 clamp(1.3rem,2.4vw,2rem) Amiri,serif;color:var(--gold);line-height:1.4}body.lt #cul .ct{color:#7a5600}
+#cul .cq{font-size:clamp(1rem,1.6vw,1.3rem);line-height:1.6;white-space:pre-line}#cul .cq b{color:var(--gold)}body.lt #cul .cq b{color:#7a5600}
+#cul img{max-width:100%;max-height:240px;border-radius:10px;object-fit:contain;cursor:zoom-in}
+body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul{display:none}
+#cz{position:fixed;inset:0;background:#000d;z-index:40;display:grid;place-items:center;padding:16px;cursor:zoom-out}#cz[hidden]{display:none}#cz img{max-width:100%;max-height:100%;border-radius:10px}
+@media(max-width:900px){#bt>#cul:not([hidden]){display:flex!important;order:-1}}
 .rh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}#pi{width:min(300px,80%);border-radius:10px;margin:auto}
 </style></head><body>
 <div id="toast" role="status" hidden></div>
@@ -121,7 +129,7 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 <div class="dh"></div>
 <button id="rpb">🏆 التقارير والكؤوس</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٥ (١٥)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٥ (١٦)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -135,6 +143,7 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 <div id="wed" hidden><p style="margin:6px 0">اختاري من يشارك في العجلة:</p><div id="wcl"></div>
 <input id="wx" placeholder="أسماء إضافية (افصلي بينها بفاصلة)" aria-label="أسماء إضافية" style="width:100%;margin:6px 0">
 <button id="wa">تطبيق</button> <button id="wall" class="sm">الكل</button> <button id="wnone" class="sm">لا أحد</button> <button id="wn" class="sm">رجوع للحاضرات</button></div></div></div>
+<div class="card" id="cul" hidden aria-live="polite"></div>
 <div class="card ck"><h3>الساعة</h3><div class="clk" id="clk"></div><div id="mg"></div></div>
 </div></div>
 <nav id="tabs" role="tablist" aria-label="أقسام السبورة">
@@ -143,6 +152,7 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 <button role="tab" data-t="fu"><span aria-hidden="true">⭐</span>التميز</button>
 <button role="tab" data-t="bt"><span aria-hidden="true">⏱</span>الأدوات</button>
 </nav>
+<div id="cz" hidden><img alt="قيمة الأسبوع"></div>
 <div id="rp" hidden><div class="card" id="rpc">
 <div class="rh"><b>التقارير والكؤوس</b><button id="rpx" aria-label="إغلاق">✕</button></div>
 <div class="rh"><select id="rw"><option value="0">هذا الأسبوع</option><option value="1">الأسبوع الماضي</option></select>
@@ -192,7 +202,7 @@ $("#tp").onchange=e=>{D.topic=e.target.value;saveD()};$("#tpc").onchange=e=>$("#
 $("#bg").onclick=e=>{e.stopPropagation();const d=$("#dr");d.hidden=!d.hidden;if(d.hidden)return;
  const t=Math.round($("#bg").getBoundingClientRect().bottom+8),tb=$("#tabs").offsetHeight||0;d.style.top=t+"px";d.style.maxHeight=(innerHeight-t-tb-12)+"px"};
 document.addEventListener("click",e=>{if(!$("#dr").hidden&&!e.target.closest("#dr"))$("#dr").hidden=true});
-document.addEventListener("keydown",e=>{if(e.key=="Escape"){if(pfs)pseudoFs(false);$("#dr").hidden=true;$("#rp").hidden=true}});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){if(pfs)pseudoFs(false);$("#dr").hidden=true;$("#rp").hidden=true;$("#cz").hidden=true}});
 $("#rp").onclick=e=>{if(e.target.id=="rp")$("#rp").hidden=true};
 $("#tgT").onchange=e=>document.body.classList.toggle("show-tm",e.target.checked);
 $("#tgW").onchange=e=>document.body.classList.toggle("show-wh",e.target.checked);
@@ -377,10 +387,18 @@ $("#tpx").onclick=()=>{TU=null;$("#tpf").value="";$("#tps option[value=u]")?.rem
 $("#tpf").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{TU=im;if(!$("#tps option[value=u]"))$("#tps").add(new Option("قالبك الخاص","u"));$("#tps").value="u"};im.src=URL.createObjectURL(f)};
 $("#sh").onclick=()=>$("#pc").toBlob(async b=>{const f=new File([b],"تقرير.png",{type:"image/png"});try{navigator.canShare?.({files:[f]})?await navigator.share({files:[f]}):$("#dl").click()}catch{}});
 const start=()=>{bg(T.bg);render();maghrib()};
+let CN=null;const live=n=>n&&(n.title||n.q||n.img)&&(!n.end||n.end>=new Date().toLocaleDateString("en-CA"));
+function showCul(n){CN=n;const c=$("#cul");if(!live(n)){c.hidden=true;c.innerHTML="";return}c.hidden=false;
+ c.innerHTML=n.img?`<img src="${E(n.img)}" alt="${E(n.title||"قيمة الأسبوع")}">`:
+  `<div class="cl">🌿 قيمة الأسبوع</div>${n.title?`<div class="ct">${E(n.title)}</div>`:""}${n.q?`<div class="cq"><b>سؤال الأسبوع:</b> ${E(n.q)}</div>`:""}`}
+/* إخفاء القيمة بعد انتهاء مدتها حتى لو بقيت السبورة مفتوحة */
+setInterval(()=>{if(CN&&!live(CN))showCul(CN)},60000);
+$("#cul").onclick=e=>{if(e.target.tagName=="IMG"){$("#cz").firstChild.src=e.target.src;$("#cz").hidden=false}};
+$("#cz").onclick=()=>$("#cz").hidden=true;
 {
  try{
   const{CFG}=await import("./firebase-config.js"),V="https://www.gstatic.com/firebasejs/10.14.1/";
-  const[{initializeApp},{getAuth,onAuthStateChanged,signOut},{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
+  const[{initializeApp},{getAuth,onAuthStateChanged,signOut},{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,onSnapshot}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
   const app=initializeApp(CFG),auth=getAuth(app);let db;
   try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch{db=getFirestore(app)}
   $("#out").onclick=()=>signOut(auth);
@@ -395,7 +413,10 @@ const start=()=>{bg(T.bg);render();maghrib()};
    T={...(t.exists()?t.data():{}),halaqa:r.data().halaqa};T.students??=[];
    if(!T.seeded&&r.data().students?.length){T.students=[...r.data().students];T.seeded=true;saveT({students:T.students,seeded:true})}
    saveT({halaqa:T.halaqa,email:u.email.toLowerCase(),name:r.data().name||""});
-   if(d.exists())D=d.data();D.s??={};start()});
+   if(d.exists())D=d.data();D.s??={};start();
+   /* قيمة الأسبوع: خاصة بالحلقة إن وُجدت، وإلا العامة لكل الحلقات. تتحدث مباشرة دون تحديث الصفحة */
+   const NT={};const sub=(id,k)=>onSnapshot(doc(db,"notices",id),x=>{NT[k]=x.exists()?x.data():null;showCul(NT.h||NT.a)},()=>{});
+   sub("all","a");sub("h|"+T.halaqa.replace(/\//g,"∕"),"h")});
  }catch{$("#hn").textContent="تعذر الاتصال. تأكدي من firebase-config.js"}
 }
 </script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
