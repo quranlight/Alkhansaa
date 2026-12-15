@@ -91,6 +91,12 @@ button.sm{background:#ffffff26;color:var(--tx);font-weight:400}#wm{display:block
 body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-index:50;display:flex!important;height:auto!important;min-height:0;margin:0;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}body.pfs #tabs{display:none!important}
 #rp{position:fixed;inset:0;background:#000a;z-index:20;display:grid;place-items:center;overflow:auto}#rp[hidden]{display:none}
 #rpc{background:#0b2f36;width:min(720px,96vw);max-height:94vh;overflow:auto;display:grid;gap:10px}
+.rtabs{display:flex;gap:6px;background:#ffffff12;padding:4px;border-radius:12px}.rtabs button{flex:1;background:none;color:var(--tx);font-weight:400;padding:10px 6px}
+.rtabs button[aria-selected=true]{background:var(--gold);color:#2a2100;font-weight:700}
+#rl{display:grid;gap:4px;max-height:45vh;overflow:auto}.rhint{opacity:.8;font-size:.9rem;margin:2px 4px}
+.rrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:#ffffff0f;cursor:pointer;font-size:1.05rem}
+.rrow input{width:22px;height:22px;flex:none}.rrow.on{background:#4fd1a033;outline:1px solid #4fd1a088}
+.rrow small{margin-inline-start:auto;background:#ffffff1f;border-radius:20px;padding:2px 10px;white-space:nowrap}
 .rh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}#pi{width:min(300px,80%);border-radius:10px;margin:auto}
 </style></head><body>
 <div id="toast" role="status" hidden></div>
@@ -115,7 +121,7 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 <div class="dh"></div>
 <button id="rpb">🏆 التقارير والكؤوس</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٤ (١١)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٥ (١٢)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -143,8 +149,10 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 <label>حد المواظبة <input id="th" type="number" value="4" min="1" max="4" style="width:56px"> أيام</label></div>
 <div class="rh"><label>القالب <select id="tps"></select></label><label><input type="checkbox" id="sn" checked> أسماء مختصرة (الأول والأخير)</label></div>
 <div class="row"><label class="fbtn">🖼 قالبك الخاص (اختياري)<input type="file" id="tpf" accept="image/*" class="vh"></label><button type="button" id="tpx" class="sm">إزالة القالب</button></div>
+<div class="rtabs" role="tablist"><button role="tab" data-g="a" aria-selected="true">🏆 المواظبات <span id="ca"></span></button><button role="tab" data-g="t" aria-selected="false">🌟 المتميزات <span id="ct"></span></button></div>
 <div id="rl"></div>
-<div class="rh"><button id="g1">🏆 صورة المواظبات</button><button id="g2">🏆 صورة المتميزات</button><button id="xl">📊 تنزيل Excel (الحضور)</button></div>
+<div class="rh"><span><button type="button" id="rall" class="sm">تحديد الكل</button> <button type="button" id="rnone" class="sm">إلغاء الكل</button></span><button id="gen">🖼 صورة المواظبات</button></div>
+<button id="xl" class="sm">📊 تنزيل Excel (الحضور)</button>
 <canvas id="pc" width="900" height="1200" hidden></canvas><img id="pi" alt="الصورة" hidden>
 <div class="rh" id="po" hidden><a id="dl" download="تقرير.png"><button>تنزيل</button></a><button id="sh">مشاركة</button></div>
 </div></div>
@@ -298,7 +306,7 @@ $("#de").onclick=()=>{wl?wl=wl.filter(n=>n!==cur):ex.add(cur);bt(true);$("#who")
 const cnt=s=>(s.a?1:0)+(s.f?2:0)+(s.m?1:0)+(s.r?1:0);
 let getDay=async()=>null,tpl=null,wk=[],RD=[],rpSeq=0;
 const hj=(d,o)=>d.toLocaleDateString("ar-SA-u-ca-islamic-umalqura",o);
-const rpBtns=()=>["#g1","#g2","#xl"].map(s=>$(s));
+const rpBtns=()=>["#gen","#xl","#rall","#rnone"].map(s=>$(s));
 async function openRp(){$("#rp").hidden=false;$("#rl").textContent="جارٍ الحساب…";
  const seq=++rpSeq;rpBtns().forEach(x=>x.disabled=true);
  const b=new Date();b.setDate(b.getDate()-b.getDay()-7*$("#rw").value);
@@ -308,8 +316,19 @@ async function openRp(){$("#rp").hidden=false;$("#rl").textContent="جارٍ ا�
  if(seq!=rpSeq)return;wk=w;RD=days;rpBtns().forEach(x=>x.disabled=false);
  const th=+$("#th").value,rows=T.students.map(n=>{let a=0,st=0;days.forEach(d=>{const s=d?.s?.[n];if(s){a+=s.a?1:0;st+=cnt(s)}});return{n,a,st}});
  const top=[...rows].sort((x,y)=>y.st-x.st).slice(0,3).filter(r=>r.st>0).map(r=>r.n);
- const L=(g,r,ok,sm)=>`<label class="pe"><input type="checkbox" data-g="${g}" value="${E(r.n)}" ${ok?"checked":""}>${E(r.n)} <small>${sm}</small></label>`;
- $("#rl").innerHTML=`<h3>المواظبات (${th} أيام فأكثر)</h3>`+rows.map(r=>L("a",r,r.a>=th,r.a+" أيام")).join("")+`<h3>المتميزات</h3>`+rows.map(r=>L("t",r,top.includes(r.n),"★"+r.st)).join("")}
+ const L=(g,r,ok,sm)=>`<label class="rrow"><input type="checkbox" data-g="${g}" value="${E(r.n)}" ${ok?"checked":""}>${E(r.n)} <small>${sm}</small></label>`;
+ const ar=[...rows].sort((x,y)=>y.a-x.a),tr=[...rows].sort((x,y)=>y.st-x.st);
+ $("#rl").innerHTML=`<div id="rla"><p class="rhint">المحدَّدات تلقائيًا: من حضرت ${th} أيام فأكثر. يمكنك التعديل.</p>`+ar.map(r=>L("a",r,r.a>=th,r.a==0?"لم تحضر":r.a==1?"يوم":r.a==2?"يومان":r.a+" أيام")).join("")+
+  `</div><div id="rlt"><p class="rhint">المحدَّدات تلقائيًا: أعلى ٣ في النجوم. يمكنك التعديل.</p>`+tr.map(r=>L("t",r,top.includes(r.n),"★ "+r.st)).join("")+`</div>`;rTab(rg)}
+/* تبويبا المواظبات والمتميزات: قائمة واحدة ظاهرة في كل مرة */
+let rg="a";
+const rCount=()=>{for(const g of["a","t"])$("#c"+g).textContent="("+$("#rl").querySelectorAll(`[data-g=${g}]:checked`).length+")";
+ $("#rl").querySelectorAll(".rrow").forEach(l=>l.classList.toggle("on",l.firstChild.checked))};
+function rTab(g){rg=g;document.querySelectorAll(".rtabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.g==g));
+ if($("#rla")){$("#rla").hidden=g!="a";$("#rlt").hidden=g!="t";$("#rl").scrollTop=0}$("#gen").textContent=g=="a"?"🖼 صورة المواظبات":"🖼 صورة المتميزات";$("#pi").hidden=$("#po").hidden=true;rCount()}
+document.querySelector(".rtabs").onclick=e=>{const b=e.target.closest("button");if(b)rTab(b.dataset.g)};
+$("#rl").onchange=rCount;
+const rSet=v=>{$("#rl").querySelectorAll(`[data-g=${rg}]`).forEach(i=>i.checked=v);rCount()};$("#rall").onclick=()=>rSet(true);$("#rnone").onclick=()=>rSet(false);
 const TP=[
  {n:"بدون قالب (افتراضي)",ty:.1,y0:.2,y1:.92,px:.1,fg:"#f6efdc",ac:"#e6bd4f"},
  {n:"مدرسة الخنساء",f:{a:"mawazabat",t:"mutamayizat"},baked:1,hy:.3,y0:.34,y1:.78,px:.08,fg:"#10337a"},
@@ -347,7 +366,7 @@ $("#xl").onclick=async()=>{if(!wk.length)return;try{await XL()}catch{alert("تع
  XLSX.writeFile(wb,"حضور-"+T.halaqa+".xlsx")};
 $("#rpb").onclick=()=>{$("#dr").hidden=true;openRp()};$("#rpx").onclick=()=>$("#rp").hidden=true;
 $("#rw").onchange=$("#th").onchange=openRp;
-$("#g1").onclick=()=>poster("a","المواظبات");$("#g2").onclick=()=>poster("t","المتميزات");
+$("#gen").onclick=()=>rg=="a"?poster("a","المواظبات"):poster("t","المتميزات");
 $("#tpx").onclick=()=>{TU=null;$("#tpf").value="";$("#tps option[value=u]")?.remove();$("#tps").value="0"};
 $("#tpf").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{TU=im;if(!$("#tps option[value=u]"))$("#tps").add(new Option("قالبك الخاص","u"));$("#tps").value="u"};im.src=URL.createObjectURL(f)};
 $("#sh").onclick=()=>$("#pc").toBlob(async b=>{const f=new File([b],"تقرير.png",{type:"image/png"});try{navigator.canShare?.({files:[f]})?await navigator.share({files:[f]}):$("#dl").click()}catch{}});
