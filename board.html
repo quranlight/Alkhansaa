@@ -121,7 +121,7 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 <div class="dh"></div>
 <button id="rpb">🏆 التقارير والكؤوس</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٥ (١٣)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٥ (١٤)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -346,7 +346,7 @@ const NP=n=>{const p=n.trim().split(/\s+/),pre=/^(عبد|عبدال|أم|ام|أ
 function pName(n,both){const x=NP(n);if(both)return x.fl;
  const dup=T.students.filter(m=>m!=n&&NP(m).first==x.first).length>0;if(!dup)return x.first;
  return T.students.some(m=>m!=n&&NP(m).fl==x.fl)?n:x.fl}
-$("#sn").checked=localStorage.getItem("snfl")=="1";$("#sn").onchange=e=>localStorage.setItem("snfl",e.target.checked?"1":"0");
+$("#sn").checked=localStorage.getItem("snfl")=="1";$("#sn").onchange=e=>{localStorage.setItem("snfl",e.target.checked?"1":"0");if(!$("#pi").hidden)$("#gen").click()};
 async function poster(g,title){
  const names=[...document.querySelectorAll(`#rl [data-g=${g}]:checked`)].map(i=>i.value).map(n=>pName(n,$("#sn").checked));
  const u=$("#tps").value=="u",t=u?{ty:.2,y0:.3,y1:.8,px:.13,fg:"#222",ac:"#8a5a00"}:TP[+$("#tps").value];
