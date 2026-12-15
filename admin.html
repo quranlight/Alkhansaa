@@ -61,7 +61,7 @@ th{color:var(--gold)}
 <div id="app" hidden>
 <button id="bk" class="ghost" hidden style="margin-bottom:14px">→ رجوع</button>
 
-<section id="vgrid"><div id="grid"></div><div class="bar" style="margin-top:22px"><button id="ax" class="ghost">📊 Excel لكل الحلقات</button><button id="gs" class="ghost">⚙ المعلمات والحلقات</button></div></section>
+<section id="vgrid"><div id="grid"></div><div class="bar" style="margin-top:22px"><button id="ax" class="ghost">📊 Excel لكل الحلقات (الأسبوع)</button><label>الشهر <select id="mo"></select></label><button id="mx" class="ghost">📅 التقرير الشهري (Excel)</button><button id="gs" class="ghost">⚙ المعلمات والحلقات</button></div></section>
 
 <section id="vdetail" hidden>
  <div class="card hd"><div class="ic" id="dic"></div><div class="g"><h2 id="dh"></h2><div id="dm"></div></div><button id="dx">📊 Excel</button></div>
@@ -126,7 +126,7 @@ async function loadItems(){
  ITEMS=ts.filter(t=>t.halaqa).map(t=>({key:t.id,uid:t.id,h:t.halaqa,t:t.name||"",email:t.email||"",students:t.students||[]}));
  const names=new Set(ITEMS.map(i=>i.h));
  rs.filter(r=>r.halaqa&&!names.has(r.halaqa)).forEach(r=>ITEMS.push({key:"r:"+r.id,uid:null,h:r.halaqa,t:r.name||"",email:r.id,students:r.students||[]}));
- ITEMS.sort((a,b)=>a.h.localeCompare(b.h,"ar"))}
+ ITEMS.sort((a,b)=>a.h.localeCompare(b.h,"ar",{numeric:true}))}
 async function report(it,o){
  const k=it.key+"|"+o;if(CACHE[k])return CACHE[k];
  const ds=weekDates(o),days=it.uid?await Promise.all(ds.map(d=>api.day(it.uid,d))):ds.map(()=>null);
@@ -160,19 +160,41 @@ async function drawItem(){if(!CUR)return;$("#dt").textContent="جارٍ التح
 $("#wo").onchange=()=>{if(VIEW=="detail")drawItem()};
 
 /* ---------- Excel ---------- */
+/* سطر المجموع: مجموع الطالبات وأيام الحضور والنجوم، ونسبة الحضور العامة */
+const tot=(its,rs)=>{let n=0,A=0,S=0,P=0;its.forEach((it,i)=>{n+=it.students.length;A+=rs[i].A;S+=rs[i].S;P+=it.students.length*rs[i].rec});const k=its.length;return["المجموع",k+(k>=3&&k<=10?" حلقات":" حلقة"),n,A,P?Math.round(100*A/P)+"%":"",S]};
 const sheetName=(s,used,i)=>{let n=(s.replace(/[:\\\/?*\[\]]/g,"").slice(0,26)||"حلقة");if(used.has(n))n+=" "+(i+1);used.add(n);return n};
 const hdr=r=>["الطالبة",...DN.map((n,j)=>n+" "+hj(r.ds[j],{day:"numeric",month:"numeric"})),"أيام الحضور","النجوم"];
 const body=r=>r.rows.map(x=>[x.n,...x.m,x.a,x.s]);
 const cols=()=>[{wch:26},...DN.map(()=>({wch:16})),{wch:12},{wch:10}];
 async function xl(){try{await XL();return true}catch{alert("تعذر تحميل أداة Excel. تأكدي من الاتصال بالإنترنت.");return false}}
 $("#dx").onclick=async()=>{if(!CUR||!await xl())return;const r=await report(CUR,off());
- const ws=XLSX.utils.aoa_to_sheet([[CUR.h,CUR.t],[$("#wo").selectedOptions[0].textContent],[],hdr(r),...body(r)]);ws["!cols"]=cols();
+ const ws=XLSX.utils.aoa_to_sheet([[CUR.h,CUR.t],[$("#wo").selectedOptions[0].textContent],["عدد الطالبات",CUR.students.length],[],hdr(r),...body(r)]);ws["!cols"]=cols();
  const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"الحضور");XLSX.writeFile(wb,"حضور-"+CUR.h+".xlsx")};
+/* ---------- التقرير الشهري (بالشهر الهجري، آخر ٦ أشهر) ---------- */
+const hKey=d=>{const p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"numeric"}).formatToParts(d);return p.find(x=>x.type=="year").value+"-"+p.find(x=>x.type=="month").value};
+const MONTHS=(()=>{const m=new Map,t=new Date();t.setHours(12,0,0,0);for(let i=0;i<220;i++){const x=new Date(t);x.setDate(t.getDate()-i);const k=hKey(x);
+ if(!m.has(k)){if(m.size==6)break;m.set(k,{label:x.toLocaleDateString("ar-SA-u-ca-islamic-umalqura",{month:"long",year:"numeric"}),days:[]})}if(x.getDay()<=3)m.get(k).days.unshift(x.toLocaleDateString("en-CA"))}return[...m.values()]})();
+$("#mo").innerHTML=MONTHS.map((m,i)=>`<option value="${i}">${m.label}${i==0?" (الحالي)":""}</option>`).join("");
+async function monthRep(it,days){const ds=it.uid?await Promise.all(days.map(d=>api.day(it.uid,d))):days.map(()=>null),rec=ds.filter(Boolean).length;
+ const rows=it.students.map(n=>{const o={n,a:0,f:0,m:0,r:0,s:0};ds.forEach(d=>{const x=d?.s?.[n];if(!x)return;if(x.a)o.a++;if(x.f)o.f++;if(x.m)o.m++;if(x.r)o.r++;o.s+=cnt(x)});o.ab=rec-o.a;return o});
+ const A=rows.reduce((p,r)=>p+r.a,0),S=rows.reduce((p,r)=>p+r.s,0);return{rec,rows,A,S,rate:rec&&rows.length?Math.round(100*A/(rows.length*rec)):null}}
+$("#mx").onclick=async()=>{if(!await xl())return;const M=MONTHS[+$("#mo").value],b=$("#mx"),t=b.textContent;b.disabled=true;b.textContent="جارٍ التجهيز…";
+ try{const rs=await Promise.all(ITEMS.map(it=>monthRep(it,M.days)));const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
+  const sm=XLSX.utils.aoa_to_sheet([["التقرير الشهري: "+M.label],[],["الحلقة","المعلمة","عدد الطالبات","أيام التسجيل","مجموع أيام الحضور","نسبة الحضور","مجموع النجوم"],
+   ...ITEMS.map((it,i)=>[it.h,it.t,it.students.length,rs[i].rec,rs[i].A,rs[i].rate==null?"":rs[i].rate+"%",rs[i].S]),[],(r=>[r[0],r[1],r[2],"",r[3],r[4],r[5]])(tot(ITEMS,rs))]);
+  sm["!cols"]=[{wch:28},{wch:18},{wch:14},{wch:14},{wch:18},{wch:12},{wch:14}];XLSX.utils.book_append_sheet(wb,sm,"الملخص");
+  const used=new Set(["الملخص"]);
+  ITEMS.forEach((it,i)=>{const r=rs[i],ws=XLSX.utils.aoa_to_sheet([[it.h,it.t],[M.label],["عدد الطالبات",it.students.length,"أيام التسجيل",r.rec,"نسبة الحضور",r.rate==null?"":r.rate+"%"],[],
+   ["الطالبة","أيام الحضور","أيام الغياب","حفظ متقن","حفظ جيد","مراجعة","مجموع النجوم"],...r.rows.map(x=>[x.n,x.a,x.ab,x.f,x.m,x.r,x.s])]);
+   ws["!cols"]=[{wch:26},{wch:12},{wch:12},{wch:11},{wch:10},{wch:10},{wch:13}];XLSX.utils.book_append_sheet(wb,ws,sheetName(it.h,used,i))});
+  XLSX.writeFile(wb,"التقرير-الشهري-"+M.label+".xlsx")}
+ catch{alert("تعذر تجهيز التقرير. تأكدي من الاتصال ثم أعيدي المحاولة.")}finally{b.disabled=false;b.textContent=t}};
 $("#ax").onclick=async()=>{if(!await xl())return;const rs=await Promise.all(ITEMS.map(it=>report(it,off())));
  const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
- XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["الحلقة","المعلمة","عدد الطالبات","مجموع أيام الحضور","نسبة الحضور","مجموع النجوم"],...ITEMS.map((it,i)=>[it.h,it.t,it.students.length,rs[i].A,rs[i].rate==null?"":rs[i].rate+"%",rs[i].S])]),"الملخص");
+ const sm=XLSX.utils.aoa_to_sheet([[$("#wo").selectedOptions[0].textContent],[],["الحلقة","المعلمة","عدد الطالبات","مجموع أيام الحضور","نسبة الحضور","مجموع النجوم"],...ITEMS.map((it,i)=>[it.h,it.t,it.students.length,rs[i].A,rs[i].rate==null?"":rs[i].rate+"%",rs[i].S]),[],tot(ITEMS,rs)]);
+ sm["!cols"]=[{wch:28},{wch:18},{wch:14},{wch:18},{wch:12},{wch:14}];XLSX.utils.book_append_sheet(wb,sm,"الملخص");
  const used=new Set(["الملخص"]);
- ITEMS.forEach((it,i)=>{const ws=XLSX.utils.aoa_to_sheet([[it.h,it.t],[$("#wo").selectedOptions[0].textContent],[],hdr(rs[i]),...body(rs[i])]);ws["!cols"]=cols();XLSX.utils.book_append_sheet(wb,ws,sheetName(it.h,used,i))});
+ ITEMS.forEach((it,i)=>{const ws=XLSX.utils.aoa_to_sheet([[it.h,it.t],[$("#wo").selectedOptions[0].textContent],["عدد الطالبات",it.students.length],[],hdr(rs[i]),...body(rs[i])]);ws["!cols"]=cols();XLSX.utils.book_append_sheet(wb,ws,sheetName(it.h,used,i))});
  XLSX.writeFile(wb,"متابعة-الحلقات.xlsx")};
 
 /* ---------- ربط المعلمات ---------- */
