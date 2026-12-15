@@ -121,7 +121,7 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 <div class="dh"></div>
 <button id="rpb">🏆 التقارير والكؤوس</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٥ (١٢)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٥ (١٣)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -147,7 +147,7 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 <div class="rh"><b>التقارير والكؤوس</b><button id="rpx" aria-label="إغلاق">✕</button></div>
 <div class="rh"><select id="rw"><option value="0">هذا الأسبوع</option><option value="1">الأسبوع الماضي</option></select>
 <label>حد المواظبة <input id="th" type="number" value="4" min="1" max="4" style="width:56px"> أيام</label></div>
-<div class="rh"><label>القالب <select id="tps"></select></label><label><input type="checkbox" id="sn" checked> أسماء مختصرة (الأول والأخير)</label></div>
+<div class="rh"><label>القالب <select id="tps"></select></label><label title="بدونها: الاسم الأول فقط، ويُضاف اسم العائلة تلقائيًا عند تشابه الأسماء"><input type="checkbox" id="sn"> الاسم الأول والأخير</label></div>
 <div class="row"><label class="fbtn">🖼 قالبك الخاص (اختياري)<input type="file" id="tpf" accept="image/*" class="vh"></label><button type="button" id="tpx" class="sm">إزالة القالب</button></div>
 <div class="rtabs" role="tablist"><button role="tab" data-g="a" aria-selected="true">🏆 المواظبات <span id="ca"></span></button><button role="tab" data-g="t" aria-selected="false">🌟 المتميزات <span id="ct"></span></button></div>
 <div id="rl"></div>
@@ -339,9 +339,16 @@ const TP=[
 let TU=null;const TC={};
 $("#tps").innerHTML=TP.map((t,i)=>`<option value="${i}">${t.n}</option>`).join("");
 const ld=src=>TC[src]||(TC[src]=new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src}));
+/* اسم الملصق: الأول فقط، أو الأول والأخير عند التشابه في الحلقة أو عند اختيار الخيار */
+const NP=n=>{const p=n.trim().split(/\s+/),pre=/^(عبد|عبدال|أم|ام|أبو|ابو)$/,lp=/^(آل|ال|بن|بنت|أبو|ابو|أم|ام)$/;
+ const f=pre.test(p[0])&&p.length>1||p[0]=="نور"&&/^ال/.test(p[1]||"")?2:1;let l=p.length-1;if(l>f&&lp.test(p[l-1]))l--;
+ return{first:p.slice(0,f).join(" "),fl:p.length>f?p.slice(0,f).concat(p.slice(Math.max(l,f))).join(" "):p.slice(0,f).join(" ")}};
+function pName(n,both){const x=NP(n);if(both)return x.fl;
+ const dup=T.students.filter(m=>m!=n&&NP(m).first==x.first).length>0;if(!dup)return x.first;
+ return T.students.some(m=>m!=n&&NP(m).fl==x.fl)?n:x.fl}
+$("#sn").checked=localStorage.getItem("snfl")=="1";$("#sn").onchange=e=>localStorage.setItem("snfl",e.target.checked?"1":"0");
 async function poster(g,title){
- const sh=n=>{const p=n.split(" ");return p.length>2?p[0]+" "+p[p.length-1]:n};
- const names=[...document.querySelectorAll(`#rl [data-g=${g}]:checked`)].map(i=>i.value).map(n=>$("#sn").checked?sh(n):n);
+ const names=[...document.querySelectorAll(`#rl [data-g=${g}]:checked`)].map(i=>i.value).map(n=>pName(n,$("#sn").checked));
  const u=$("#tps").value=="u",t=u?{ty:.2,y0:.3,y1:.8,px:.13,fg:"#222",ac:"#8a5a00"}:TP[+$("#tps").value];
  const c=$("#pc"),x=c.getContext("2d"),W=900,H=1600;c.width=W;c.height=H;
  await Promise.all([document.fonts.load("700 30px Tajawal"),document.fonts.load("700 80px Amiri")]).catch(()=>{});
