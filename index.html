@@ -41,7 +41,7 @@ else{
  onAuthStateChanged(auth,async u=>{if(!u)return;$("#go").disabled=true;$("#go").textContent="جارٍ الدخول…";
   const db=getFirestore(auth.app),has=async(c,id)=>{try{return(await getDoc(doc(db,c,id))).exists()}catch{return false}};
   const[adm,cul]=await Promise.all([has("admins",u.uid),has("culture",(u.email||"").toLowerCase())]);
-  location.replace(adm?"admin.html":cul?"culture.html":"board.html")});
+  location.replace(adm?"admin.html":cul?"education.html":"board.html")});
  const go=$("#go");
  $("#f").onsubmit=async e=>{e.preventDefault();$("#err").textContent="";go.disabled=true;go.textContent="جارٍ الدخول…";
   try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}
