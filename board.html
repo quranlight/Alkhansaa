@@ -17,8 +17,8 @@
 body.lt{--tx:#10262b;--card:#ffffffd9}
 body.lt .card{box-shadow:0 1px 6px #0002}body.lt #hd input{box-shadow:inset 0 0 0 1px #0b3b4433}body.lt #hd h1,body.lt #wm{color:#7a5600}
 body.lt .st button,body.lt button.sm{background:#0b3b4418}
-body.lt #dr,body.lt #rpc,body.lt #tabs,body.lt #tl.ov{--tx:#f6efdc;--card:#ffffff17;color:var(--tx)}
-body.lt #dr button.sm,body.lt #rpc button.sm{background:#ffffff26}
+body.lt #dr,body.lt #rpc,body.lt #bgc,body.lt #tabs,body.lt #tl.ov{--tx:#f6efdc;--card:#ffffff17;color:var(--tx)}
+body.lt #dr button.sm,body.lt #rpc button.sm,body.lt #bgc button.sm{background:#ffffff26}
 *{box-sizing:border-box}
 html{background:#0b2f36}
 body{min-height:100vh;min-height:100dvh}
@@ -89,7 +89,8 @@ button.sm{background:#ffffff26;color:var(--tx);font-weight:400}#wm{display:block
 #hot i{width:60px;height:6px;border-radius:3px;background:#0b3b4466;margin-top:max(8px,env(safe-area-inset-top))}
 @media(prefers-reduced-motion:reduce){#cn.isfs #bar{transition:none}}
 body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-index:50;display:flex!important;height:auto!important;min-height:0;margin:0;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}body.pfs #tabs{display:none!important}
-#rp{position:fixed;inset:0;background:#000a;z-index:20;display:grid;place-items:center;overflow:auto}#rp[hidden]{display:none}
+#rp,#bgp{position:fixed;inset:0;background:#000a;z-index:20;display:grid;place-items:center;overflow:auto}#rp[hidden],#bgp[hidden]{display:none}
+#bgp{background:#0005}#bgc{background:#0b2f36;width:min(420px,94vw);display:grid;gap:10px}#bgc .dh{margin-top:4px}#bgc #sws{gap:12px!important;flex-wrap:wrap}#bgc .sw{width:46px;height:46px;border-radius:12px}#bgc #txc{width:100%}
 #rpc{background:#0b2f36;width:min(720px,96vw);max-height:94vh;overflow:auto;display:grid;gap:10px}
 .rtabs{display:flex;gap:6px;background:#ffffff12;padding:4px;border-radius:12px}.rtabs button{flex:1;background:none;color:var(--tx);font-weight:400;padding:10px 6px}
 .rtabs button[aria-selected=true]{background:var(--gold);color:#2a2100;font-weight:700}
@@ -121,16 +122,13 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <label><input type="checkbox" id="tgO"> الأدوات ضمن العرض</label>
 <label><input type="checkbox" id="tpc" checked> إظهار الموضوع</label>
 <label><input type="checkbox" id="cuc" checked> إظهار قيمة الأسبوع</label>
-<div class="dh">الخلفية</div>
-<div id="sws" style="display:flex;gap:8px"></div>
-<label class="row" style="align-items:center">لون النص <select id="txc" aria-label="لون النص"><option value="auto">تلقائي حسب الخلفية</option><option value="light">أبيض</option><option value="dark">أسود</option></select></label>
-<div class="row"><label class="fbtn">🖼 صورة من الجهاز<input type="file" id="bgf" accept="image/*" class="vh"></label><button id="bgx" class="sm">إزالة الصورة</button></div>
+<button id="bgb">🎨 الخلفية ولون النص</button>
 <div class="dh">الطالبات</div>
 <div class="row"><input id="nm" placeholder="اسم طالبة جديدة" aria-label="اسم طالبة جديدة"><button id="add">إضافة</button></div>
 <div class="dh"></div>
 <button id="rpb">🏆 التقارير والكؤوس</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٦ (١٧)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٦ (١٨)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -154,6 +152,15 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <button role="tab" data-t="bt"><span aria-hidden="true">⏱</span>الأدوات</button>
 </nav>
 <div id="cz" hidden><img alt="قيمة الأسبوع"></div>
+<div id="bgp" hidden><div class="card" id="bgc">
+<div class="rh"><b>الخلفية ولون النص</b><button id="bgpx" aria-label="إغلاق">✕</button></div>
+<div class="dh">لون الخلفية</div>
+<div id="sws" style="display:flex;gap:8px"></div>
+<div class="dh">صورة خلفية</div>
+<div class="row"><label class="fbtn">🖼 صورة من الجهاز<input type="file" id="bgf" accept="image/*" class="vh"></label><button id="bgx" class="sm">إزالة الصورة</button></div>
+<div class="dh">لون النص</div>
+<label class="row" style="align-items:center"><select id="txc" aria-label="لون النص"><option value="auto">تلقائي حسب الخلفية</option><option value="light">أبيض</option><option value="dark">أسود</option></select></label>
+</div></div>
 <div id="rp" hidden><div class="card" id="rpc">
 <div class="rh"><b>التقارير والكؤوس</b><button id="rpx" aria-label="إغلاق">✕</button></div>
 <div class="rh"><select id="rw"><option value="0">هذا الأسبوع</option><option value="1">الأسبوع الماضي</option></select>
@@ -203,8 +210,10 @@ $("#tp").onchange=e=>{D.topic=e.target.value;saveD()};$("#tpc").onchange=e=>$("#
 $("#bg").onclick=e=>{e.stopPropagation();const d=$("#dr");d.hidden=!d.hidden;if(d.hidden)return;
  const t=Math.round($("#bg").getBoundingClientRect().bottom+8),tb=$("#tabs").offsetHeight||0;d.style.top=t+"px";d.style.maxHeight=(innerHeight-t-tb-12)+"px"};
 document.addEventListener("click",e=>{if(!$("#dr").hidden&&!e.target.closest("#dr"))$("#dr").hidden=true});
-document.addEventListener("keydown",e=>{if(e.key=="Escape"){if(pfs)pseudoFs(false);$("#dr").hidden=true;$("#rp").hidden=true;$("#cz").hidden=true}});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){if(pfs)pseudoFs(false);$("#dr").hidden=true;$("#rp").hidden=true;$("#bgp").hidden=true;$("#cz").hidden=true}});
 $("#rp").onclick=e=>{if(e.target.id=="rp")$("#rp").hidden=true};
+$("#bgb").onclick=()=>{$("#dr").hidden=true;$("#bgp").hidden=false};$("#bgpx").onclick=()=>$("#bgp").hidden=true;
+$("#bgp").onclick=e=>{if(e.target.id=="bgp")$("#bgp").hidden=true};
 $("#tgT").onchange=e=>document.body.classList.toggle("show-tm",e.target.checked);
 $("#tgW").onchange=e=>document.body.classList.toggle("show-wh",e.target.checked);
 $("#tgO").onchange=e=>{const c=e.target.checked;$("#tl").classList.toggle("ov",c);c?$("#cn").appendChild($("#tl")):$("#bt").prepend($("#tl"))};
