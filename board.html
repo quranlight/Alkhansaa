@@ -128,7 +128,7 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <div class="dh"></div>
 <button id="rpb">🏆 التقارير والكؤوس</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٦ (٢٠)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٦ (٢١)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -393,8 +393,10 @@ $("#xl").onclick=async()=>{if(!wk.length)return;try{await XL()}catch{alert("تع
 $("#rpb").onclick=()=>{$("#dr").hidden=true;openRp()};$("#rpx").onclick=()=>$("#rp").hidden=true;
 $("#rw").onchange=$("#th").onchange=openRp;
 $("#gen").onclick=()=>rg=="a"?poster("a","المواظبات"):poster("t","المتميزات");
-$("#tpx").onclick=()=>{TU=null;$("#tpf").value="";$("#tps option[value=u]")?.remove();$("#tps").value="0"};
-$("#tpf").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{TU=im;if(!$("#tps option[value=u]"))$("#tps").add(new Option("قالبك الخاص","u"));$("#tps").value="u"};im.src=URL.createObjectURL(f)};
+/* تغيير القالب يعيد رسم الصورة المعروضة مباشرة */
+const reGen=()=>{if(!$("#pi").hidden)$("#gen").click()};$("#tps").onchange=reGen;
+$("#tpx").onclick=()=>{TU=null;$("#tpf").value="";$("#tps option[value=u]")?.remove();$("#tps").value="0";reGen()};
+$("#tpf").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{TU=im;if(!$("#tps option[value=u]"))$("#tps").add(new Option("قالبك الخاص","u"));$("#tps").value="u";reGen()};im.src=URL.createObjectURL(f)};
 $("#sh").onclick=()=>$("#pc").toBlob(async b=>{const f=new File([b],"تقرير.png",{type:"image/png"});try{navigator.canShare?.({files:[f]})?await navigator.share({files:[f]}):$("#dl").click()}catch{}});
 const start=()=>{bg(T.bg);render();maghrib()};
 let CN=null;const live=n=>n&&(n.title||n.q||n.img)&&(!n.end||n.end>=new Date().toLocaleDateString("en-CA"));
