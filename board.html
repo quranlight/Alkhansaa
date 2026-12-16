@@ -102,7 +102,7 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 #cul .cl{font-size:.85rem;opacity:.8}#cul .ct{font:700 clamp(1.3rem,2.4vw,2rem) Amiri,serif;color:var(--gold);line-height:1.4}body.lt #cul .ct{color:#7a5600}
 #cul .cq{font-size:clamp(1rem,1.6vw,1.3rem);line-height:1.6;white-space:pre-line}#cul .cq b{color:var(--gold)}body.lt #cul .cq b{color:#7a5600}
 #cul img{max-width:100%;max-height:240px;border-radius:10px;object-fit:contain;cursor:zoom-in}
-body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul{display:none}
+body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:none!important}
 #cz{position:fixed;inset:0;background:#000d;z-index:40;display:grid;place-items:center;padding:16px;cursor:zoom-out}#cz[hidden]{display:none}#cz img{max-width:100%;max-height:100%;border-radius:10px}
 @media(max-width:900px){#bt>#cul:not([hidden]){display:flex!important;order:-1}}
 .rh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}#pi{width:min(300px,80%);border-radius:10px;margin:auto}
@@ -120,6 +120,7 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul{display:none}
 <label><input type="checkbox" id="tgW"> عجلة الأسماء</label>
 <label><input type="checkbox" id="tgO"> الأدوات ضمن العرض</label>
 <label><input type="checkbox" id="tpc" checked> إظهار الموضوع</label>
+<label><input type="checkbox" id="cuc" checked> إظهار قيمة الأسبوع</label>
 <div class="dh">الخلفية</div>
 <div id="sws" style="display:flex;gap:8px"></div>
 <label class="row" style="align-items:center">لون النص <select id="txc" aria-label="لون النص"><option value="auto">تلقائي حسب الخلفية</option><option value="light">أبيض</option><option value="dark">أسود</option></select></label>
@@ -129,7 +130,7 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul{display:none}
 <div class="dh"></div>
 <button id="rpb">🏆 التقارير والكؤوس</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٥ (١٦)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٦ (١٧)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -395,6 +396,9 @@ function showCul(n){CN=n;const c=$("#cul");if(!live(n)){c.hidden=true;c.innerHTM
 setInterval(()=>{if(CN&&!live(CN))showCul(CN)},60000);
 $("#cul").onclick=e=>{if(e.target.tagName=="IMG"){$("#cz").firstChild.src=e.target.src;$("#cz").hidden=false}};
 $("#cz").onclick=()=>$("#cz").hidden=true;
+/* المعلمة تخفي قيمة الأسبوع من سبورتها إن شاءت (يُحفظ على هذا الجهاز) */
+const cuc=v=>{document.body.classList.toggle("nocul",!v);$("#cuc").checked=v};cuc(LS("nocul")!="1");
+$("#cuc").onchange=e=>{cuc(e.target.checked);LS("nocul",e.target.checked?null:"1")};
 {
  try{
   const{CFG}=await import("./firebase-config.js"),V="https://www.gstatic.com/firebasejs/10.14.1/";
