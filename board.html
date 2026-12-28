@@ -128,7 +128,7 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <div class="dh"></div>
 <button id="rpb">🏆 التقارير والكؤوس</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-١٦ (٢١)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٢٨ (٢٢)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -419,7 +419,12 @@ $("#cuc").onchange=e=>{cuc(e.target.checked);LS("nocul",e.target.checked?null:"1
   $("#out").onclick=()=>signOut(auth);
   onAuthStateChanged(auth,async u=>{if(!u)return location.replace("index.html");
    const tR=doc(db,"teachers",u.uid),dR=doc(db,"teachers",u.uid,"days",key);
-   saveT=o=>setDoc(tR,o,{merge:true}).catch(fail);saveD=()=>setDoc(dR,D).catch(fail);
+   saveT=o=>setDoc(tR,o,{merge:true}).catch(fail);
+   /* ملف الإكسل: كل حفظ للتحضير يحدّث سطر اليوم في exports/{رمز سري} ليقرأه ملف المعلمة (التاريخ هجري مثل 7/19 كما في عناوين الملف) */
+   let xt=0;const pushX=()=>{if(!T.xk)return;clearTimeout(xt);xt=setTimeout(()=>{const any=T.students.some(n=>D.s[n]?.a);
+    const h=new Date(key+"T12:00").toLocaleDateString("en-u-ca-islamic-umalqura",{month:"numeric",day:"numeric"});
+    setDoc(doc(db,"exports",T.xk),{uid:u.uid,["d"+key.replace(/-/g,"")]:any?[h,...T.students.flatMap(n=>[n,D.s[n]?.a?1:0])].join("\t"):""},{merge:true}).catch(()=>{})},1500)};
+   saveD=()=>{pushX();return setDoc(dR,D).catch(fail)};
    const dayRef=k=>doc(db,"teachers",u.uid,"days",k);getDay=async k=>(await getDoc(dayRef(k))).data()||null;setDay=(k,o)=>setDoc(dayRef(k),o);
    getDoc(doc(db,"admins",u.uid)).then(x=>{if(x.exists())$("#adm").hidden=false}).catch(()=>{});
    let t,r,d;try{[t,r,d]=await Promise.all([getDoc(tR),getDoc(doc(db,"roster",u.email.toLowerCase())),getDoc(dR)])}

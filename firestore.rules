@@ -31,5 +31,11 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow write: if isCulture() || isAdmin();
     }
+    // بيانات ملف الإكسل: رابط سري طويل يقرؤه ملف المعلمة بدون تسجيل دخول، وتكتبه سبورة المعلمة فقط
+    match /exports/{id} {
+      allow get: if true;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow update: if request.auth != null && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid;
+    }
   }
 }
