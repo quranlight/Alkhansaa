@@ -1,0 +1,65 @@
+// تحديث التحضير من سبورة الحلقة إلى ورقة «التحضير اليومي ف2»
+// يُلصق مرة واحدة في ملف الحلقة، ثم يكفي الضغط على «تشغيل» أو زر البرنامج
+// ✓ حاضرة، «غ ب» غياب بعذر، «غ» غياب بدون عذر — كما سجلته المعلمة في السبورة
+const TOKEN = "__TOKEN__";
+const MARK: { [c: string]: string } = { "1": "✓", "0": "غ ب", "2": "غ" };
+
+async function main(workbook: ExcelScript.Workbook) {
+  const url = "https://firestore.googleapis.com/v1/projects/alkhansaa-f3d7d/databases/(default)/documents/exports/" + TOKEN;
+  const res = await fetch(url);
+  if (!res.ok) { console.log("تعذر الوصول لبيانات السبورة (" + res.status + ")"); return; }
+  const fields: { [k: string]: { stringValue?: string } } = (await res.json()).fields || {};
+  // البيانات: التاريخ الهجري ← اسم الطالبة ← حاضرة؟
+  const board: { [d: string]: { [n: string]: string } } = {};
+  const boardNames: string[] = [];
+  for (const k of Object.keys(fields)) {
+    if (k[0] != "d") continue;
+    const p = (fields[k].stringValue || "").split("\t");
+    if (p.length < 3) continue;
+    const day: { [n: string]: string } = {};
+    for (let i = 1; i + 1 < p.length; i += 2) { day[p[i]] = MARK[p[i + 1]] || ""; if (boardNames.indexOf(p[i]) < 0) boardNames.push(p[i]); }
+    board[p[0]] = day;
+  }
+  const ws = workbook.getWorksheets().find(s => s.getName().includes("التحضير") && /2|٢/.test(s.getName()));
+  if (!ws) { console.log("لم أجد ورقة التحضير ف2"); return; }
+  const r = ws.getUsedRange();
+  const r0 = r.getRowIndex(), c0 = r.getColumnIndex();
+  const t = r.getTexts();
+  const digits = (s: string) => s.replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/\s/g, "");
+  // صف التواريخ وعمود الأسماء
+  let hr = -1;
+  for (let i = 0; i < t.length && hr < 0; i++) if (t[i].filter(x => /^\d{1,2}\/\d{1,2}$/.test(digits(x))).length > 3) hr = i;
+  if (hr < 0) { console.log("لم أجد صف التواريخ"); return; }
+  let nc = -1;
+  for (let i = 0; i < hr && nc < 0; i++) nc = t[i].findIndex(x => x.includes("اسم"));
+  if (nc < 0) nc = 1;
+  // مطابقة الأسماء: تطابق تام، أو الاسم الأول والأخير
+  const norm = (s: string) => s.replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u064B-\u0652ـ]/g, "").replace(/\s+/g, " ").trim();
+  const ends = (s: string) => { const w = norm(s).split(" "); return w[0] + "|" + w[w.length - 1]; };
+  const find = (name: string) => {
+    const n = norm(name); let m = boardNames.filter(b => norm(b) == n);
+    if (!m.length) m = boardNames.filter(b => ends(b) == ends(name));
+    return m.length == 1 ? m[0] : "";
+  };
+  let written = 0; const matched: string[] = [], missing: string[] = [];
+  for (let i = hr + 1; i < t.length; i++) {
+    const name = t[i][nc].trim();
+    if (!name) continue;
+    const b = find(name);
+    if (!b) { missing.push(name); continue; }
+    matched.push(b);
+    for (let j = 0; j < t[hr].length; j++) {
+      const day = board[digits(t[hr][j])];
+      if (!day || !(b in day)) continue;
+      const cur = t[i][j].trim(), v = day[b];
+      // لا يكتب فوق أي شيء آخر كتبته المعلمة بيدها
+      if (v && cur != v && (cur == "" || cur == "✓" || cur == "غ" || cur == "غ ب")) { ws.getCell(r0 + i, c0 + j).setValue(v); written++; }
+    }
+  }
+  console.log("تم ✓ — خانات حُدّثت: " + written);
+  console.log("طالبات مطابقات: " + matched.length + " من " + (matched.length + missing.length));
+  if (missing.length) console.log("أسماء في الملف لم أجدها في السبورة: " + missing.join("، "));
+  const notIn = boardNames.filter(b => matched.indexOf(b) < 0);
+  if (notIn.length) console.log("أسماء في السبورة لم أجدها في الملف: " + notIn.join("، "));
+  console.log("أيام في السبورة: " + Object.keys(board).join("، "));
+}

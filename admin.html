@@ -64,7 +64,8 @@ th{color:var(--gold)}
 <section id="vgrid"><div id="grid"></div><div class="bar" style="margin-top:22px"><button id="ax" class="ghost">📊 Excel لكل الحلقات (الأسبوع)</button><label>الشهر <select id="mo"></select></label><button id="mx" class="ghost">📅 التقرير الشهري (Excel)</button><button id="gs" class="ghost">⚙ المعلمات والحلقات</button></div></section>
 
 <section id="vdetail" hidden>
- <div class="card hd"><div class="ic" id="dic"></div><div class="g"><h2 id="dh"></h2><div id="dm"></div></div><button id="dx">📊 Excel</button></div>
+ <div class="card hd"><div class="ic" id="dic"></div><div class="g"><h2 id="dh"></h2><div id="dm"></div></div><button id="dx">📊 Excel</button><button id="dl" class="ghost">🔗 ربط ملف الإكسل</button></div>
+ <div class="card" id="dlp" hidden></div>
  <div class="card"><div id="ds" class="rowc"></div><div class="scroll" id="dt"></div></div>
  <div class="card" id="dc"></div>
 </section>
@@ -109,6 +110,7 @@ async function live(){
   roster:async()=>(await getDocs(collection(db,"roster"))).docs.map(d=>({id:d.id,...d.data()})),
   day:async(uid,d)=>{const x=await getDoc(doc(db,"teachers",uid,"days",d));return x.exists()?x.data():null},
   setRoster:(e,o)=>setDoc(doc(db,"roster",e),o),
+  setXk:(uid,k)=>setDoc(doc(db,"teachers",uid),{xk:k},{merge:true}),
   culture:async()=>(await getDocs(collection(db,"culture"))).docs.map(d=>d.id),
   addCulture:e=>setDoc(doc(db,"culture",e),{at:Date.now()}),delCulture:e=>deleteDoc(doc(db,"culture",e)),
   out:()=>signOut(auth)}}
@@ -118,7 +120,7 @@ let api,ITEMS=[],CUR=null,VIEW="grid";const CACHE={};
 const off=()=>+$("#wo").value;
 async function loadItems(){
  const[ts,rs]=await Promise.all([api.teachers(),api.roster()]);
- ITEMS=ts.filter(t=>t.halaqa).map(t=>({key:t.id,uid:t.id,h:t.halaqa,t:t.name||"",email:t.email||"",students:t.students||[]}));
+ ITEMS=ts.filter(t=>t.halaqa).map(t=>({key:t.id,uid:t.id,h:t.halaqa,t:t.name||"",email:t.email||"",students:t.students||[],xk:t.xk||""}));
  const names=new Set(ITEMS.map(i=>i.h));
  rs.filter(r=>r.halaqa&&!names.has(r.halaqa)).forEach(r=>ITEMS.push({key:"r:"+r.id,uid:null,h:r.halaqa,t:r.name||"",email:r.id,students:r.students||[]}));
  ITEMS.sort((a,b)=>a.h.localeCompare(b.h,"ar",{numeric:true}))}
@@ -143,7 +145,7 @@ $("#bk").onclick=()=>show("grid");
 async function openItem(k){CUR=ITEMS.find(i=>i.key==k);if(!CUR)return;
  const i=ITEMS.indexOf(CUR);$("#dic").style.background=PAL[i%PAL.length];$("#dic").innerHTML=SV.book;
  $("#dh").textContent=CUR.h;$("#dm").innerHTML=`المعلمة: ${E(CUR.t||"—")} · <span dir="ltr">${E(CUR.email||"—")}</span>`;
- show("detail");await drawItem()}
+ $("#dl").hidden=!CUR.uid;$("#dlp").hidden=true;show("detail");await drawItem()}
 async function drawItem(){if(!CUR)return;$("#dt").textContent="جارٍ التحميل…";$("#dc").innerHTML=$("#ds").innerHTML="";
  const r=await report(CUR,off());
  $("#ds").innerHTML=`<span>${CUR.students.length} طالبة</span><span>الحضور: ${r.rate==null?"–":r.rate+"%"}</span><span>النجوم: ${r.S}</span>`;
@@ -162,6 +164,21 @@ const hdr=r=>["الطالبة",...DN.map((n,j)=>n+" "+hj(r.ds[j],{day:"numeric",
 const body=r=>r.rows.map(x=>[x.n,...x.m,x.a,x.s]);
 const cols=()=>[{wch:26},...DN.map(()=>({wch:16})),{wch:12},{wch:10}];
 async function xl(){try{await XL();return true}catch{alert("تعذر تحميل أداة Excel. تأكدي من الاتصال بالإنترنت.");return false}}
+/* ربط ملف الإكسل: رمز سري لكل حلقة + برنامج نصي جاهز يُلصق مرة واحدة في ملف الحلقة (تشغيل تلقائي) */
+$("#dl").onclick=async()=>{if(!CUR?.uid)return;const P=$("#dlp");P.hidden=false;P.textContent="جارٍ التجهيز…";
+ try{if(!CUR.xk){const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789",a=crypto.getRandomValues(new Uint8Array(28));
+   const k=[...a].map(x=>c[x%c.length]).join("");await api.setXk(CUR.uid,k);CUR.xk=k}
+  const code=(await (await fetch("excel-script.txt",{cache:"no-store"})).text()).replace("__TOKEN__",CUR.xk);
+  P.innerHTML=`<h3 style="margin-top:0">🔗 ربط ملف الإكسل — ${E(CUR.h)}</h3>
+  <ol style="line-height:1.9"><li>افتحي ملف الحلقة من الجمعية في المتصفح (مسجّلة الدخول)، ثم تبويب <b>تشغيل تلقائي</b> ← <b>برنامج نصي جديد</b> ← <b>كتابة برنامج نصي</b>.</li>
+  <li>امسحي الكود الموجود (Ctrl+A ثم Delete)، والصقي برنامج هذه الحلقة: <button id="dlc">📋 نسخ البرنامج</button></li>
+  <li>غيّري اسم البرنامج (أعلى اللوحة) إلى <b>تحديث التحضير</b>، ثم اضغطي <b>▷ تشغيل</b> وتأكدي من الناتج.</li>
+  <li>من <b>⋯</b> بجانب البرنامج اختاري <b>إضافة زر</b> ليظهر زر داخل الورقة تضغطه المعلمة متى شاءت.</li></ol>
+  <p style="opacity:.85">الحضور يصل للملف من اليوم الذي تفتح فيه المعلمة سبورتها بعد الربط. البرنامج خاص بهذه الحلقة فلا يُلصق في ملف حلقة أخرى.</p>
+  <textarea id="dlt" readonly style="width:100%;height:120px;direction:ltr;font:12px monospace"></textarea>`;
+  $("#dlt").value=code;
+  $("#dlc").onclick=async()=>{try{await navigator.clipboard.writeText(code);$("#dlc").textContent="✓ تم النسخ"}catch{$("#dlt").select();document.execCommand("copy");$("#dlc").textContent="✓ تم النسخ"}};
+ }catch{P.textContent="تعذر التجهيز. تأكدي من الاتصال ثم أعيدي المحاولة."}};
 $("#dx").onclick=async()=>{if(!CUR||!await xl())return;const r=await report(CUR,off());
  const ws=XLSX.utils.aoa_to_sheet([[CUR.h,CUR.t],[$("#wo").selectedOptions[0].textContent],["عدد الطالبات",CUR.students.length],[],hdr(r),...body(r)]);ws["!cols"]=cols();
  const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"الحضور");XLSX.writeFile(wb,"حضور-"+CUR.h+".xlsx")};
