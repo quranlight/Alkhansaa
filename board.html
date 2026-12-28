@@ -128,7 +128,7 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <div class="dh"></div>
 <button id="rpb">🏆 التقارير والكؤوس</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٢٨ (٢٢)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٢٨ (٢٣)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -433,7 +433,7 @@ $("#cuc").onchange=e=>{cuc(e.target.checked);LS("nocul",e.target.checked?null:"1
    T={...(t.exists()?t.data():{}),halaqa:r.data().halaqa};T.students??=[];
    if(!T.seeded&&r.data().students?.length){T.students=[...r.data().students];T.seeded=true;saveT({students:T.students,seeded:true})}
    saveT({halaqa:T.halaqa,email:u.email.toLowerCase(),name:r.data().name||""});
-   if(d.exists())D=d.data();D.s??={};start();
+   if(d.exists())D=d.data();D.s??={};start();pushX();
    /* قيمة الأسبوع: خاصة بالحلقة إن وُجدت، وإلا العامة لكل الحلقات. تتحدث مباشرة دون تحديث الصفحة */
    const NT={};const sub=(id,k)=>onSnapshot(doc(db,"notices",id),x=>{NT[k]=x.exists()?x.data():null;showCul(NT.h||NT.a)},()=>{});
    sub("all","a");sub("h|"+T.halaqa.replace(/\//g,"∕"),"h")});
