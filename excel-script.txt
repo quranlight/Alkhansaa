@@ -126,7 +126,7 @@ function follow(workbook: ExcelScript.Workbook, fields: { [k: string]: { stringV
     }
     break;
   }
-  const known = words.map(loose);
+  const known = words.map(w => loose(w));
   let written = 0, matched = 0;
   for (let i = hr + 1; i + 1 < t.length; i++) {
     const raw = t[i][nc].trim();
