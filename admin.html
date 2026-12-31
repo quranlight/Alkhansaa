@@ -111,6 +111,7 @@ async function live(){
   day:async(uid,d)=>{const x=await getDoc(doc(db,"teachers",uid,"days",d));return x.exists()?x.data():null},
   setRoster:(e,o)=>setDoc(doc(db,"roster",e),o),
   setXk:(uid,k)=>setDoc(doc(db,"teachers",uid),{xk:k},{merge:true}),
+  setXl:(uid,l)=>setDoc(doc(db,"teachers",uid),{xl:l},{merge:true}),
   culture:async()=>(await getDocs(collection(db,"culture"))).docs.map(d=>d.id),
   addCulture:e=>setDoc(doc(db,"culture",e),{at:Date.now()}),delCulture:e=>deleteDoc(doc(db,"culture",e)),
   out:()=>signOut(auth)}}
@@ -120,7 +121,7 @@ let api,ITEMS=[],CUR=null,VIEW="grid";const CACHE={};
 const off=()=>+$("#wo").value;
 async function loadItems(){
  const[ts,rs]=await Promise.all([api.teachers(),api.roster()]);
- ITEMS=ts.filter(t=>t.halaqa).map(t=>({key:t.id,uid:t.id,h:t.halaqa,t:t.name||"",email:t.email||"",students:t.students||[],xk:t.xk||"",wd:t.wd||{}}));
+ ITEMS=ts.filter(t=>t.halaqa).map(t=>({key:t.id,uid:t.id,h:t.halaqa,t:t.name||"",email:t.email||"",students:t.students||[],xk:t.xk||"",xl:t.xl||"",wd:t.wd||{}}));
  const names=new Set(ITEMS.map(i=>i.h));
  rs.filter(r=>r.halaqa&&!names.has(r.halaqa)).forEach(r=>ITEMS.push({key:"r:"+r.id,uid:null,h:r.halaqa,t:r.name||"",email:r.id,students:r.students||[]}));
  ITEMS.sort((a,b)=>a.h.localeCompare(b.h,"ar",{numeric:true}))}
@@ -147,8 +148,9 @@ const mkTok=async it=>{if(!it.xk){const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmn
 $("#xa").onclick=async()=>{const P=$("#xap");if(!P.hidden){P.hidden=true;return}P.hidden=false;P.textContent="جارٍ التجهيز…";
  try{const tpl=await (await fetch("excel-script.txt",{cache:"no-store"})).text(),L=ITEMS.filter(i=>i.uid);
   for(const it of L)await mkTok(it);
-  P.innerHTML=`<h3 style="margin-top:0">📋 برامج الإكسل لكل الحلقات (${L.length})</h3><p style="opacity:.85">لكل حلقة: اضغطي «نسخ»، ثم في ملف تلك الحلقة: تشغيل تلقائي ← «تحديث التحضير» ← تحرير ← Ctrl+A ← لصق ← 💾 حفظ. تُحفظ علامة ✓ على ما نسختِه في هذه الجلسة.</p>`+
-   L.map((it,i)=>`<div class="rowc" style="justify-content:space-between;padding:10px 0;border-top:1px solid #ffffff22"><span><b>${i+1}. ${E(it.h)}</b> <small style="opacity:.8">${E(it.t||"")}</small></span><button data-i="${i}">📋 نسخ برنامج الحلقة</button></div>`).join("");
+  P.innerHTML=`<h3 style="margin-top:0">📋 برامج الإكسل لكل الحلقات (${L.length})</h3><p style="opacity:.85">الصقي تحت كل حلقة رابط ملفها (يُحفظ تلقائيًا، وتنسخه المعلمة من زر «تحديث الحضور والتميز»). ولتحديث البرنامج: اضغطي «نسخ»، ثم في ملف تلك الحلقة: تشغيل تلقائي ← «تحديث التحضير» ← تحرير ← Ctrl+A ← لصق ← 💾 حفظ. تُحفظ علامة ✓ على ما نسختِه في هذه الجلسة.</p>`+
+   L.map((it,i)=>`<div class="rowc" style="justify-content:space-between;padding:10px 0;border-top:1px solid #ffffff22"><span><b>${i+1}. ${E(it.h)}</b> <small style="opacity:.8">${E(it.t||"")}</small></span><button data-i="${i}">📋 نسخ برنامج الحلقة</button></div><input data-l="${i}" value="${E(L[i].xl||"")}" placeholder="رابط ملف الحلقة في الجمعية (للصق هنا)" style="width:100%;direction:ltr;margin-bottom:6px">`).join("");
+  P.onchange=async e=>{const x=e.target.closest("input[data-l]");if(!x)return;const it=L[+x.dataset.l],v=x.value.trim();try{await api.setXl(it.uid,v);it.xl=v;x.style.outline="2px solid #4fd1a0"}catch{x.style.outline="2px solid #f66"}};
   P.onclick=async e=>{const b=e.target.closest("button[data-i]");if(!b)return;const code=tpl.replace("__TOKEN__",L[+b.dataset.i].xk);
    try{await navigator.clipboard.writeText(code)}catch{const t=document.createElement("textarea");t.value=code;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}
    b.textContent="✓ تم النسخ";b.classList.add("ghost")}}
@@ -188,8 +190,10 @@ $("#dl").onclick=async()=>{if(!CUR?.uid)return;const P=$("#dlp");P.hidden=false;
   <li>غيّري اسم البرنامج (أعلى اللوحة) إلى <b>تحديث التحضير</b>، ثم اضغطي <b>▷ تشغيل</b> وتأكدي من الناتج.</li>
   <li>من <b>⋯</b> بجانب البرنامج اختاري <b>إضافة زر</b> ليظهر زر داخل الورقة تضغطه المعلمة متى شاءت.</li></ol>
   <p style="opacity:.85">الحضور يصل للملف من اليوم الذي تفتح فيه المعلمة سبورتها بعد الربط. البرنامج خاص بهذه الحلقة فلا يُلصق في ملف حلقة أخرى.</p>
+  <label>رابط ملف الحلقة في الجمعية (تنسخه المعلمة من زر «تحديث الحضور والتميز»):<input id="dlu" value="${E(CUR.xl||"")}" style="width:100%;direction:ltr"></label>
   <textarea id="dlt" readonly style="width:100%;height:120px;direction:ltr;font:12px monospace"></textarea>`;
   $("#dlt").value=code;
+  $("#dlu").onchange=async e=>{const v=e.target.value.trim();try{await api.setXl(CUR.uid,v);CUR.xl=v;e.target.style.outline="2px solid #4fd1a0"}catch{e.target.style.outline="2px solid #f66"}};
   $("#dlc").onclick=async()=>{try{await navigator.clipboard.writeText(code);$("#dlc").textContent="✓ تم النسخ"}catch{$("#dlt").select();document.execCommand("copy");$("#dlc").textContent="✓ تم النسخ"}};
  }catch{P.textContent="تعذر التجهيز. تأكدي من الاتصال ثم أعيدي المحاولة."}};
 $("#dx").onclick=async()=>{if(!CUR||!await xl())return;const r=await report(CUR,off());

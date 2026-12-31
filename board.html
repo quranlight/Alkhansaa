@@ -136,7 +136,7 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <div class="dh"></div>
 <button id="rpb">🏆 التقارير والكؤوس</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٢٧)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٢٨)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div><details id="ab" hidden><summary></summary><div id="abl"></div></details></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -178,7 +178,7 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <div class="rtabs" role="tablist"><button role="tab" data-g="a" aria-selected="true">🏆 المواظبات <span id="ca"></span></button><button role="tab" data-g="t" aria-selected="false">🌟 المتميزات <span id="ct"></span></button></div>
 <div id="rl"></div>
 <div class="rh"><span><button type="button" id="rall" class="sm">تحديد الكل</button> <button type="button" id="rnone" class="sm">إلغاء الكل</button></span><button id="gen">🖼 صورة المواظبات</button></div>
-<button id="xu" class="sm" hidden>🔄 تحديث الحضور والتميز في ملف الجمعية</button>
+<button id="xu" class="sm" hidden>🔄 تحديث الحضور والتميز</button>
 <canvas id="pc" width="900" height="1200" hidden></canvas><img id="pi" alt="الصورة" hidden>
 <div class="rh" id="po" hidden><a id="dl" download="تقرير.png"><button>تنزيل</button></a><button id="sh">مشاركة</button></div>
 </div></div>
@@ -444,11 +444,15 @@ $("#cuc").onchange=e=>{cuc(e.target.checked);LS("nocul",e.target.checked?null:"1
    let xt=0;const pushX=()=>{if(!T.xk)return;clearTimeout(xt);xt=setTimeout(()=>{
     setDoc(doc(db,"exports",T.xk),{...xBase(),["d"+key.replace(/-/g,"")]:xLine(key,D)},{merge:true}).catch(()=>{})},1500)};
    /* زر التحديث: يرسل كل أيام آخر ٢٠٠ يوم (لو عُدّل يوم سابق أو رُبط الملف متأخرًا) */
-   $("#xu").onclick=async()=>{const b=$("#xu"),t0=b.textContent;b.disabled=true;b.textContent="جارٍ الإرسال…";
+   $("#xu").onclick=async()=>{const b=$("#xu"),t0=b.textContent;
+    /* ينسخ رابط ملف الجمعية أولًا (سفاري يسمح بالنسخ لحظة الضغط فقط) ثم يرسل */
+    let cp=false;if(T.xl){try{await navigator.clipboard.writeText(T.xl);cp=true}catch{}}
+    b.disabled=true;b.textContent="جارٍ الإرسال…";
     try{const lim=new Date(Date.now()-200*864e5).toLocaleDateString("en-CA"),o=xBase();
      (await getDocs(collection(db,"teachers",u.uid,"days"))).forEach(x=>{if(x.id>=lim&&x.id!=key)o["d"+x.id.replace(/-/g,"")]=xLine(x.id,x.data())});
      o["d"+key.replace(/-/g,"")]=xLine(key,D);await setDoc(doc(db,"exports",T.xk),o,{merge:true});
-     b.textContent="✓ تم الإرسال. افتحي ملف الجمعية واضغطي «تحديث التحضير»";setTimeout(()=>{b.textContent=t0;b.disabled=false},6000)}
+     b.textContent=cp?"✓ تم الإرسال ونُسخ رابط الملف: الصقيه في سفاري واضغطي «تحديث التحضير»":"✓ تم الإرسال. افتحي ملف الجمعية واضغطي «تحديث التحضير»";
+     if(T.xl&&!cp)prompt("انسخي رابط ملف الجمعية:",T.xl);setTimeout(()=>{b.textContent=t0;b.disabled=false},8000)}
     catch{b.textContent="تعذر الإرسال، تأكدي من الاتصال";setTimeout(()=>{b.textContent=t0;b.disabled=false},4000)}};
    saveD=()=>{pushX();return setDoc(dR,D).catch(fail)};
    const dayRef=k=>doc(db,"teachers",u.uid,"days",k);getDay=async k=>(await getDoc(dayRef(k))).data()||null;setDay=(k,o)=>setDoc(dayRef(k),o);
