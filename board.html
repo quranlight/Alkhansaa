@@ -142,7 +142,7 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <button id="tsb">📖 التسميع</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
 <button id="pwb">⚙ إعدادات المعلمة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٣٣)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٣٤)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div><details id="ab" hidden><summary></summary><div id="abl"></div></details></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -151,7 +151,7 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <div id="stage"><img id="img" hidden alt="الصورة المعروضة"><iframe id="view" hidden title="عرض" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><video id="vid" controls hidden></video><div id="pdf" hidden></div></div></div>
 <div id="fu" class="card"><h3>متابعة التميز</h3><small>★ حضور &nbsp;<span style="color:#ff8fc2">★★</span> حفظ متقن &nbsp;<span style="color:#ff8fc2">★</span> حفظ جيد &nbsp;<span style="color:#b48cff">★</span> مراجعة</small><div id="fl"></div></div>
 <div id="bt">
-<div class="card" id="tl"><div class="tb tbT"><h3>المؤقت</h3><svg viewBox="0 0 100 100" width="110" aria-label="المؤقت"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff30" stroke-width="8"/><circle id="rg" cx="50" cy="50" r="44" fill="none" stroke="#e6bd4f" stroke-width="8" stroke-dasharray="276.5" stroke-dashoffset="0" transform="rotate(-90 50 50)"/><text id="tmo" x="50" y="57" text-anchor="middle" font-size="20" fill="#f6efdc">00:00</text></svg><br><input id="mn" type="number" min="1" value="5" style="width:60px"> د <button id="tm">ابدأ</button> <button id="tr">إعادة</button></div>
+<div class="card" id="tl"><div class="tb tbT"><h3>المؤقت</h3><svg viewBox="0 0 100 100" width="110" aria-label="المؤقت"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff30" stroke-width="8"/><circle id="rg" cx="50" cy="50" r="44" fill="none" stroke="#e6bd4f" stroke-width="8" stroke-dasharray="276.5" stroke-dashoffset="0" transform="rotate(-90 50 50)"/><text id="tmo" x="50" y="57" text-anchor="middle" font-size="20" fill="#f6efdc">00:00</text></svg><br><select id="mn" aria-label="مدة المؤقت"><option value="30">٣٠ ثانية</option><option value="45">٤٥ ثانية</option><option value="60">دقيقة</option><option value="120">دقيقتان</option><option value="180">٣ دقائق</option><option value="240">٤ دقائق</option><option value="300" selected>٥ دقائق</option><option value="420">٧ دقائق</option><option value="600">١٠ دقائق</option><option value="900">١٥ دقيقة</option><option value="1200">٢٠ دقيقة</option><option value="1800">٣٠ دقيقة</option></select> <button id="tm">ابدأ</button> <button id="tr">إعادة</button></div>
 <div class="tb tbW"><h3>عجلة الأسماء</h3><small id="wm"></small><div id="wv"><i id="pt"></i><canvas id="cv" width="200" height="200"></canvas></div><button id="wh">دوّري العجلة</button> <button id="wr" aria-label="إعادة تعيين العجلة" title="إعادة تعيين">↻</button> <button id="we">✎ تعديل المشاركات</button> <b id="who"></b> <button id="ke" hidden>إبقاء</button> <button id="de" hidden>إبعاد الاسم</button>
 <div id="wed" hidden><p style="margin:6px 0">اختاري من يشارك في العجلة:</p><div id="wcl"></div>
 <input id="wx" placeholder="أسماء إضافية (افصلي بينها بفاصلة)" aria-label="أسماء إضافية" style="width:100%;margin:6px 0">
@@ -337,8 +337,8 @@ const up=()=>{sec=Math.max(0,sec);$("#tmo").textContent=`${pad(Math.floor(sec/60
 const go2=()=>{run=true;$("#tm").textContent="إيقاف";end=Date.now()+sec*1000;
  tmr=setInterval(()=>{const r=Math.max(0,Math.ceil((end-Date.now())/1000));if(r==sec)return;sec=r;up();
   if(sec<=0){clearInterval(tmr);run=false;tot=0;$("#tm").textContent="ابدأ";play("bell")}},50)};
-$("#tm").onclick=()=>{stopSnd();audio();if(run){clearInterval(tmr);run=false;$("#tm").textContent="استئناف";return}if(!tot||sec<=0){tot=sec=Math.max(1,Math.round(($("#mn").value||1)*60));up()}go2()};
-$("#tr").onclick=()=>{stopSnd();clearInterval(tmr);run=false;tot=sec=0;up();$("#tm").textContent="ابدأ"};
+$("#tm").onclick=()=>{stopSnd();audio();if(run){clearInterval(tmr);run=false;$("#tm").textContent="استئناف";return}if(!tot||sec<=0){tot=sec=Math.max(1,+$("#mn").value||60);up()}go2()};
+$("#mn").onchange=()=>{if(run)return;tot=sec=+$("#mn").value||60;up();$("#tm").textContent="ابدأ"};$("#tr").onclick=()=>{stopSnd();clearInterval(tmr);run=false;tot=sec=0;up();$("#tm").textContent="ابدأ"};
 const cv=$("#cv"),cx=cv.getContext("2d"),PAL=["#e6bd4f","#4fd1a0","#ff8fc2","#b48cff","#7aa7ff","#ff9f6b"];
 let ex=new Set,cur,rot=0,spin=false,wl=null;const bt=h=>$("#ke").hidden=$("#de").hidden=h;
 const pool=()=>wl||T.students.filter(n=>D.s[n]?.a&&!ex.has(n));
