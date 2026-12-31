@@ -20,11 +20,18 @@ async function main(workbook: ExcelScript.Workbook) {
     for (let i = 1; i + 1 < p.length; i += 2) { day[p[i]] = MARK[p[i + 1]] || ""; if (boardNames.indexOf(p[i]) < 0) boardNames.push(p[i]); }
     board[p[0]] = day;
   }
+  // المنسحبات: يُضاف «(منسحبة)» بجانب الاسم وتبقى خاناتها السابقة كما هي
+  const SUF = " (منسحبة)";
+  const wdl = (fields["wd"] && fields["wd"].stringValue || "").split("\t");
+  const withdrawn: string[] = [];
+  for (let i = 0; i + 1 < wdl.length; i += 2) withdrawn.push(wdl[i]);
+  const active = (fields["st"] && fields["st"].stringValue || "").split("\t").filter(x => x);
+  for (const n of withdrawn.concat(active)) if (boardNames.indexOf(n) < 0) boardNames.push(n);
   const ws = workbook.getWorksheets().find(s => s.getName().includes("التحضير") && /2|٢/.test(s.getName()));
   if (!ws) { console.log("لم أجد ورقة التحضير ف2"); return; }
   const r = ws.getUsedRange();
   const r0 = r.getRowIndex(), c0 = r.getColumnIndex();
-  const t = r.getTexts();
+  const t = r.getTexts(), fm = r.getFormulas();
   const digits = (s: string) => s.replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/\s/g, "");
   // صف التواريخ وعمود الأسماء
   let hr = -1;
@@ -43,11 +50,15 @@ async function main(workbook: ExcelScript.Workbook) {
   };
   let written = 0; const matched: string[] = [], missing: string[] = [];
   for (let i = hr + 1; i < t.length; i++) {
-    const name = t[i][nc].trim();
-    if (!name) continue;
+    const raw = t[i][nc].trim();
+    if (!raw) continue;
+    const name = raw.replace(/\s*\(منسحبة\)\s*$/, "");
     const b = find(name);
     if (!b) { missing.push(name); continue; }
     matched.push(b);
+    const isFormula = String(fm[i][nc]).charAt(0) == "=";
+    if (withdrawn.indexOf(b) >= 0 && raw == name && !isFormula) { ws.getCell(r0 + i, c0 + nc).setValue(name + SUF); written++; }
+    if (active.indexOf(b) >= 0 && raw != name && !isFormula) { ws.getCell(r0 + i, c0 + nc).setValue(name); written++; }
     for (let j = 0; j < t[hr].length; j++) {
       const day = board[digits(t[hr][j])];
       if (!day || !(b in day)) continue;
@@ -59,7 +70,7 @@ async function main(workbook: ExcelScript.Workbook) {
   console.log("تم ✓ — خانات حُدّثت: " + written);
   console.log("طالبات مطابقات: " + matched.length + " من " + (matched.length + missing.length));
   if (missing.length) console.log("أسماء في الملف لم أجدها في السبورة: " + missing.join("، "));
-  const notIn = boardNames.filter(b => matched.indexOf(b) < 0);
+  const notIn = boardNames.filter(b => matched.indexOf(b) < 0 && withdrawn.indexOf(b) < 0);
   if (notIn.length) console.log("أسماء في السبورة لم أجدها في الملف: " + notIn.join("، "));
   console.log("أيام في السبورة: " + Object.keys(board).join("، "));
 }

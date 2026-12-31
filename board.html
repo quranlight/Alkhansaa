@@ -53,6 +53,7 @@ h3{margin:0 0 6px}
 .st button.on{background:#4fd1a0;color:#06281c}
 .pe{display:flex;gap:8px;align-items:center;padding:5px 0;font-size:1.1rem}
 .pe input{width:22px;height:22px}
+#wdb{margin:6px 0;font-size:.95rem}#wdb summary{cursor:pointer;opacity:.85;padding:4px 0}#wdl div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0}#wdl button{padding:3px 10px;font-size:.85rem}
 #ab{margin-top:10px;border-top:1px dashed currentColor;padding-top:6px;font-size:.95rem}#ab summary{cursor:pointer;opacity:.85;padding:4px 0;font-weight:700}
 #ab h4{margin:8px 0 2px;font-size:.9rem;opacity:.7}#ab .pe{font-size:1rem;padding:3px 0}
 #dr{position:fixed;top:60px;left:10px;z-index:18;width:280px;background:#0b2f36;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;overflow:auto;box-shadow:0 8px 30px #0008}
@@ -127,10 +128,11 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <button id="bgb">🎨 التحكم بالخلفية</button>
 <div class="dh">الطالبات</div>
 <div class="row"><input id="nm" placeholder="اسم طالبة جديدة" aria-label="اسم طالبة جديدة"><button id="add">إضافة</button></div>
+<details id="wdb" hidden><summary></summary><div id="wdl"></div></details>
 <div class="dh"></div>
 <button id="rpb">🏆 التقارير والكؤوس</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٢٨ (٢٤)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٢٥)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div><details id="ab" hidden><summary></summary><div id="abl"></div></details></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -196,11 +198,16 @@ function render(){setTimeout(()=>{try{draw()}catch{}});
  const ab=T.students.filter(n=>!D.s[n]?.a),ex=ab.filter(n=>!D.s[n]?.u),ux=ab.filter(n=>D.s[n]?.u),li=a=>a.map(n=>`<label class="pe"><input type="checkbox" data-n="${E(n)}" data-k="u" ${D.s[n]?.u?"":"checked"}>${E(n)}</label>`).join("")||"—";
  $("#ab").hidden=!ab.length||!T.students.some(n=>D.s[n]?.a);$("#ab summary").textContent=`الغائبات: بعذر ${ex.length} · بدون عذر ${ux.length}`;
  $("#abl").innerHTML=`<h4>غياب بعذر</h4>${li(ex)}<h4>غياب بدون عذر</h4>${li(ux)}`;
+ const wn=Object.keys(T.wd||{});$("#wdb").hidden=!wn.length;$("#wdb summary").textContent=`المنسحبات (${wn.length})`;
+ $("#wdl").innerHTML=wn.map(n=>`<div><span>${E(n)} <small style="opacity:.7">${hj(new Date(T.wd[n]+"T12:00"),{day:"numeric",month:"numeric"})}</small></span><button class="sm" data-r="${E(n)}">إرجاع</button></div>`).join("");
  $("#fl").innerHTML=byArr().map(n=>{const s=D.s[n]||{},b=(k,l)=>`<button data-n="${E(n)}" data-k="${k}" class="${s[k]?"on":""}">${l}</button>`;
   return`<div class="st"><b>${E(n)}</b> <span class="s">${stars(s)}</span><br>${b("f","حفظ متقن ★★")}${b("m","حفظ جيد ★")}${b("r","مراجعة")}${b("e","✎")}${b("x","✕")}</div>`}).join("");
 }
 function tog(e){const b=e.target.closest("input,button");if(!b||!b.dataset.n)return;const n=b.dataset.n,k=b.dataset.k,i=T.students.indexOf(n);
- if(k=="x"){if(!confirm("حذف "+n+"؟"))return;T.students.splice(i,1);delete D.s[n];saveT({students:T.students});saveD();return render()}
+ if(k=="x"){/* انسحاب: تبقى بياناتها السابقة ولا تُحسب من اليوم، ويظهر «(منسحبة)» بجانب اسمها في ملف الجمعية. الحذف النهائي للأسماء الخاطئة */
+  const w=confirm(`انسحاب «${n}»؟\n\nتبقى بياناتها السابقة، ولا تُحسب من اليوم، ويظهر «(منسحبة)» بجانب اسمها في ملف الجمعية.\n\nموافق = انسحاب · إلغاء = خيارات أخرى`);
+  if(!w&&!confirm(`حذف «${n}» نهائيًا؟\n(للاسم المكرر أو المكتوب خطأ فقط)`))return;
+  T.students.splice(i,1);delete D.s[n];if(w){T.wd={...(T.wd||{}),[n]:key};saveT({students:T.students,wd:T.wd})}else saveT({students:T.students});saveD();return render()}
  if(k=="e"){const m=prompt("الاسم الجديد",n)?.trim();if(!m||T.students.includes(m))return;T.students[i]=m;if(D.s[n]){D.s[m]=D.s[n];delete D.s[n]}saveT({students:T.students});saveD();renameDays(n,m);return render()}
  D.s[n]??={};const s=D.s[n];s[k]=!s[k];
  if(k=="f"&&s.f)s.m=false;if(k=="m"&&s.m)s.f=false;if(k=="a"&&s.a){s.t=Date.now();delete s.u}
@@ -223,6 +230,7 @@ $("#bgp").onclick=e=>{if(e.target.id=="bgp")$("#bgp").hidden=true};
 $("#tgT").onchange=e=>document.body.classList.toggle("show-tm",e.target.checked);
 $("#tgW").onchange=e=>document.body.classList.toggle("show-wh",e.target.checked);
 $("#tgO").onchange=e=>{const c=e.target.checked;$("#tl").classList.toggle("ov",c);c?$("#cn").appendChild($("#tl")):$("#bt").prepend($("#tl"))};
+$("#wdl").onclick=e=>{const n=e.target.dataset?.r;if(!n||!confirm(`إرجاع «${n}» إلى الحلقة؟`))return;delete T.wd[n];if(!T.students.includes(n))T.students.push(n);saveT({students:T.students,wd:T.wd});saveD();render()};
 $("#add").onclick=()=>{const n=$("#nm").value.trim();if(!n||T.students.includes(n))return;T.students.push(n);$("#nm").value="";saveT({students:T.students});render()};
 $("#sws").innerHTML=BG.map((g,i)=>`<button class="sw" style="background:${g}" data-i="${i}" aria-label="خلفية ${i+1}"></button>`).join("");
 $("#sws").onclick=e=>{const b=e.target.closest("button");if(b){bg(+b.dataset.i);saveT({bg:+b.dataset.i});$("#bgx").click()}};
@@ -391,7 +399,8 @@ async function poster(g,title){
 const XL=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 $("#xl").onclick=async()=>{if(!wk.length)return;try{await XL()}catch{alert("تعذر تحميل أداة Excel. تأكدي من الاتصال بالإنترنت.");return}
  const cols=wk.map(x=>hj(x,{weekday:"long"})+" "+hj(x,{day:"numeric",month:"numeric"}));
- const rows=T.students.map(n=>{let a=0,s=0;const c=RD.map(d=>{if(!d)return"";const x=d.s?.[n];if(x)s+=cnt(x);if(x?.a){a++;return"✔"}return"✘"});return[n,...c,a,s]});
+ const wdn=Object.keys(T.wd||{}).filter(n=>RD.some(d=>d?.s?.[n]));
+ const rows=[...T.students,...wdn].map(n=>{const w=T.wd?.[n];let a=0,s=0;const c=RD.map((d,i)=>{if(!d||(w&&wk[i].toLocaleDateString("en-CA")>=w))return"";const x=d.s?.[n];if(x)s+=cnt(x);if(x?.a){a++;return"✔"}return"✘"});return[w?n+" (منسحبة)":n,...c,a,s]});
  const ws=XLSX.utils.aoa_to_sheet([[T.halaqa],[hj(wk[0],{day:"numeric",month:"long"})+" - "+hj(wk[3],{day:"numeric",month:"long",year:"numeric"})],[],["الطالبة",...cols,"أيام الحضور","النجوم"],...rows]);
  ws["!cols"]=[{wch:24},...cols.map(()=>({wch:16})),{wch:12},{wch:10}];
  const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"الحضور");
@@ -429,7 +438,7 @@ $("#cuc").onchange=e=>{cuc(e.target.checked);LS("nocul",e.target.checked?null:"1
    /* ملف الإكسل: كل حفظ للتحضير يحدّث سطر اليوم في exports/{رمز سري} ليقرأه ملف المعلمة (التاريخ هجري مثل 7/19 كما في عناوين الملف) */
    let xt=0;const pushX=()=>{if(!T.xk)return;clearTimeout(xt);xt=setTimeout(()=>{const any=T.students.some(n=>D.s[n]?.a);
     const h=new Date(key+"T12:00").toLocaleDateString("en-u-ca-islamic-umalqura",{month:"numeric",day:"numeric"});
-    setDoc(doc(db,"exports",T.xk),{uid:u.uid,["d"+key.replace(/-/g,"")]:any?[h,...T.students.flatMap(n=>[n,D.s[n]?.a?1:D.s[n]?.u?2:0])].join("\t"):""},{merge:true}).catch(()=>{})},1500)};
+    setDoc(doc(db,"exports",T.xk),{uid:u.uid,st:T.students.join("\t"),wd:Object.entries(T.wd||{}).flat().join("\t"),["d"+key.replace(/-/g,"")]:any?[h,...T.students.flatMap(n=>[n,D.s[n]?.a?1:D.s[n]?.u?2:0])].join("\t"):""},{merge:true}).catch(()=>{})},1500)};
    saveD=()=>{pushX();return setDoc(dR,D).catch(fail)};
    const dayRef=k=>doc(db,"teachers",u.uid,"days",k);getDay=async k=>(await getDoc(dayRef(k))).data()||null;setDay=(k,o)=>setDoc(dayRef(k),o);
    getDoc(doc(db,"admins",u.uid)).then(x=>{if(x.exists())$("#adm").hidden=false}).catch(()=>{});
