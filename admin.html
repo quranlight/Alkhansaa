@@ -148,8 +148,15 @@ const mkTok=async it=>{if(!it.xk){const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmn
 $("#xa").onclick=async()=>{const P=$("#xap");if(!P.hidden){P.hidden=true;return}P.hidden=false;P.textContent="جارٍ التجهيز…";
  try{const tpl=await (await fetch("excel-script.txt",{cache:"no-store"})).text(),L=ITEMS.filter(i=>i.uid);
   for(const it of L)await mkTok(it);
-  P.innerHTML=`<h3 style="margin-top:0">📋 برامج الإكسل لكل الحلقات (${L.length})</h3><p style="opacity:.85">الصقي تحت كل حلقة رابط ملفها (يُحفظ تلقائيًا، وتنسخه المعلمة من زر «تحديث الحضور والتميز»). ولتحديث البرنامج: اضغطي «نسخ»، ثم في ملف تلك الحلقة: تشغيل تلقائي ← «تحديث التحضير» ← تحرير ← Ctrl+A ← لصق ← 💾 حفظ. تُحفظ علامة ✓ على ما نسختِه في هذه الجلسة.</p>`+
+  /* البرنامج الموحّد: يعرف الحلقة من اسم الملف (مأخوذ من رابطه)، فيُلصق مرة واحدة ويُربط زره بكل الملفات */
+  const fileOf=l=>{try{return decodeURIComponent(new URL(l).searchParams.get("file")||"").replace(/\.xlsx$/i,"").replace(/\s+/g," ").trim()}catch{return""}};
+  const uni=()=>{const m={},no=[];L.forEach(it=>{const f=fileOf(it.xl||"");if(f)m[f]=[it.xk,it.h];else no.push(it.h)});
+   return{no,code:tpl.replace("__TOKEN__","").replace("{/*__MAP__*/}",JSON.stringify(m,null,1))}};
+  P.innerHTML=`<h3 style="margin-top:0">📋 برامج الإكسل لكل الحلقات (${L.length})</h3>
+  <div style="background:#ffb34022;border-radius:12px;padding:10px 12px;margin-bottom:8px"><b>⭐ البرنامج الموحّد (الأسهل):</b> برنامج واحد لكل الملفات، يعرف الحلقة من اسم الملف. الصقي روابط الحلقات أدناه أولًا، ثم انسخيه: <button id="xau">📋 نسخ البرنامج الموحّد</button><div id="xan" style="opacity:.85;margin-top:6px"></div></div><p style="opacity:.85">الصقي تحت كل حلقة رابط ملفها (يُحفظ تلقائيًا، وتنسخه المعلمة من زر «تحديث الحضور والتميز»). ولتحديث البرنامج: اضغطي «نسخ»، ثم في ملف تلك الحلقة: تشغيل تلقائي ← «تحديث التحضير» ← تحرير ← Ctrl+A ← لصق ← 💾 حفظ. تُحفظ علامة ✓ على ما نسختِه في هذه الجلسة.</p>`+
    L.map((it,i)=>`<div class="rowc" style="justify-content:space-between;padding:10px 0;border-top:1px solid #ffffff22"><span><b>${i+1}. ${E(it.h)}</b> <small style="opacity:.8">${E(it.t||"")}</small></span><button data-i="${i}">📋 نسخ برنامج الحلقة</button></div><input data-l="${i}" value="${E(L[i].xl||"")}" placeholder="رابط ملف الحلقة في الجمعية (للصق هنا)" style="width:100%;direction:ltr;margin-bottom:6px">`).join("");
+  $("#xau").onclick=async()=>{const u=uni();try{await navigator.clipboard.writeText(u.code)}catch{const t=document.createElement("textarea");t.value=u.code;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}
+   $("#xau").textContent="✓ تم النسخ";$("#xan").textContent=u.no.length?"حلقات بلا رابط (لن يعمل في ملفاتها حتى تلصقي روابطها ثم تنسخي من جديد): "+u.no.join("، "):"كل الحلقات مربوطة ✓"};
   P.onchange=async e=>{const x=e.target.closest("input[data-l]");if(!x)return;const it=L[+x.dataset.l],v=x.value.trim();try{await api.setXl(it.uid,v);it.xl=v;x.style.outline="2px solid #4fd1a0"}catch{x.style.outline="2px solid #f66"}};
   P.onclick=async e=>{const b=e.target.closest("button[data-i]");if(!b)return;const code=tpl.replace("__TOKEN__",L[+b.dataset.i].xk);
    try{await navigator.clipboard.writeText(code)}catch{const t=document.createElement("textarea");t.value=code;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}

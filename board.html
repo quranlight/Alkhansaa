@@ -17,7 +17,7 @@
 body.lt{--tx:#10262b;--card:#ffffffd9}
 body.lt .card{box-shadow:0 1px 6px #0002}body.lt #hd input{box-shadow:inset 0 0 0 1px #0b3b4433}body.lt #hd h1,body.lt #wm{color:#7a5600}
 body.lt .st button,body.lt button.sm{background:#0b3b4418}
-body.lt #dr,body.lt #rpc,body.lt #bgc,body.lt #tabs,body.lt #tl.ov{--tx:#f6efdc;--card:#ffffff17;color:var(--tx)}
+body.lt #dr,body.lt #rpc,body.lt #tsc,body.lt #bgc,body.lt #tabs,body.lt #tl.ov{--tx:#f6efdc;--card:#ffffff17;color:var(--tx)}
 body.lt #dr button.sm,body.lt #rpc button.sm,body.lt #bgc button.sm{background:#ffffff26}
 *{box-sizing:border-box}
 html{background:#0b2f36}
@@ -93,9 +93,9 @@ button.sm{background:#ffffff26;color:var(--tx);font-weight:400}#wm{display:block
 @media(prefers-reduced-motion:reduce){#cn.isfs #bar{transition:none}}
 body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-index:50;display:flex!important;height:auto!important;min-height:0;margin:0;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}body.pfs #tabs{display:none!important}
 #rp,#bgp,#ts{position:fixed;inset:0;background:#000a;z-index:20;display:grid;place-items:center;overflow:auto}#rp[hidden],#bgp[hidden],#ts[hidden]{display:none}
-#tsc{background:#0b2f36;width:min(720px,96vw);max-height:94vh;overflow:auto;display:grid;gap:8px}#tsl{display:grid;gap:8px}
+#tsc{color:#f3efe6;background:#0b2f36;width:min(720px,96vw);max-height:94vh;overflow:auto;display:grid;gap:8px}#tsl{display:grid;gap:8px}
 .tsr{background:#ffffff0f;border-radius:12px;padding:8px 12px;display:grid;gap:6px}.tsr>b{font-size:1.05rem}.tsg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.tsg>span{width:64px;opacity:.85;font-size:.9rem}
-.tsg button{padding:5px 11px;font-size:.9rem;border-radius:20px;background:#ffffff14;color:inherit;border:1px solid #ffffff30;min-width:0}.tsg button.au{outline:2px dashed #ffb340;outline-offset:1px}.tsg button.on{background:#ffb340;color:#1a1300;border-color:#ffb340;font-weight:700}
+.tsg button{padding:5px 11px;font-size:.9rem;border-radius:20px;background:#ffffff14;color:#f3efe6;border:1px solid #ffffff30;min-width:0}.tsg button.au{outline:2px dashed #ffb340;outline-offset:1px}.tsg button.on{background:#ffb340;color:#1a1300;border-color:#ffb340;font-weight:700}
 #bgp{background:#0005}#bgc{background:#0b2f36;width:min(420px,94vw);display:grid;gap:10px}#bgc .dh{margin-top:4px}#bgc #sws{gap:12px!important;flex-wrap:wrap}#bgc .sw{width:46px;height:46px;border-radius:12px}#bgc #txc{width:100%}
 #rpc{background:#0b2f36;width:min(720px,96vw);max-height:94vh;overflow:auto;display:grid;gap:10px}
 .rtabs{display:flex;gap:6px;background:#ffffff12;padding:4px;border-radius:12px}.rtabs button{flex:1;background:none;color:var(--tx);font-weight:400;padding:10px 6px}
@@ -140,7 +140,7 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <button id="rpb">🏆 التقارير والكؤوس</button>
 <button id="tsb">📖 التسميع</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٢٩)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٣٠)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div><details id="ab" hidden><summary></summary><div id="abl"></div></details></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>

@@ -3,10 +3,19 @@
 // التحضير: ✓ حاضرة، «غ ب» غياب بعذر، «غ» غياب بدون عذر — كما سجلته المعلمة في السبورة
 // المتابعة: تقييم الحفظ والمراجعة (ممتاز، جيد جدًا، جيد، إعادة، غ) — من نجوم المعلمة أو زر التسميع
 const TOKEN = "__TOKEN__";
+// البرنامج الموحّد: اسم ملف كل حلقة ← [رمزها، اسمها] (فارغ في برنامج الحلقة الواحدة)
+const MAP: { [f: string]: string[] } = {/*__MAP__*/};
 const MARK: { [c: string]: string } = { "1": "✓", "0": "غ ب", "2": "غ" };
 
 async function main(workbook: ExcelScript.Workbook) {
-  const url = "https://firestore.googleapis.com/v1/projects/alkhansaa-f3d7d/databases/(default)/documents/exports/" + TOKEN;
+  const fk = (f: string) => f.replace(/\.xlsx$/i, "").replace(/\s+/g, " ").trim();
+  let tok = TOKEN;
+  if (Object.keys(MAP).length) {
+    const m = MAP[fk(workbook.getName())];
+    if (!m) { console.log("هذا الملف غير مربوط بأي حلقة: «" + workbook.getName() + "». تأكدي من رابطه في لوحة الإدارة."); return; }
+    tok = m[0]; console.log("الحلقة: " + m[1]);
+  }
+  const url = "https://firestore.googleapis.com/v1/projects/alkhansaa-f3d7d/databases/(default)/documents/exports/" + tok;
   const res = await fetch(url);
   if (!res.ok) { console.log("تعذر الوصول لبيانات السبورة (" + res.status + ")"); return; }
   const fields: { [k: string]: { stringValue?: string } } = (await res.json()).fields || {};
