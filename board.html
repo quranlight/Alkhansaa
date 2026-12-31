@@ -92,6 +92,23 @@ button.sm{background:#ffffff26;color:var(--tx);font-weight:400}#wm{display:block
 #hot i{width:60px;height:6px;border-radius:3px;background:#0b3b4466;margin-top:max(8px,env(safe-area-inset-top))}
 @media(prefers-reduced-motion:reduce){#cn.isfs #bar{transition:none}}
 body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-index:50;display:flex!important;height:auto!important;min-height:0;margin:0;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}body.pfs #tabs{display:none!important}
+/* السبورة البيضاء: مساحة واسعة تتحرك، أقلام وتظليل ونجوم وممحاة، وصور وجداول ونصوص */
+#wb{background:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}#wb[hidden]{display:none}
+#wbw{position:absolute;left:0;top:0;width:3000px;height:2000px;transform-origin:0 0;background-image:radial-gradient(#cfd6dc 1.2px,transparent 1.3px);background-size:32px 32px}
+#wbc{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:none}#wb.hand #wbc{pointer-events:none}#wb.hand{cursor:grab}#wb.pen #wbc{cursor:crosshair}
+#wbt{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;display:flex;gap:4px;align-items:center;background:#0b2f36ee;border-radius:16px;padding:5px 7px;box-shadow:0 4px 18px #0005;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none}
+#wbt button{width:38px;height:38px;padding:0;border-radius:11px;background:#ffffff14;color:#f6efdc;font-size:18px;flex:none;display:grid;place-items:center;border:2px solid transparent}
+#wbt button.on{border-color:#e6bd4f;background:#ffffff30}#wbt i{width:18px;height:18px;border-radius:50%;display:block}#wbt hr{width:1px;height:26px;border:0;background:#ffffff33;margin:0 2px;flex:none}
+#wbm{position:absolute;bottom:62px;left:50%;transform:translateX(-50%);z-index:5;background:#0b2f36f5;border-radius:14px;padding:6px;display:grid;gap:4px;box-shadow:0 6px 22px #0006;min-width:170px}#wbm[hidden]{display:none}
+#wbm button{background:#ffffff14;color:#f6efdc;text-align:right;font-weight:400;padding:9px 12px}
+#wbh{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:3;background:#0b2f36cc;color:#f6efdc;border-radius:10px;padding:4px 12px;font-size:.8rem;pointer-events:none;transition:opacity .5s;white-space:nowrap}
+.wo{position:absolute;z-index:1;outline:2px dashed transparent;outline-offset:3px;border-radius:4px}#wb.hand .wo:hover,.wo.sel{outline-color:#1e63d6}
+.wo .wx,.wo .wm,.wo .wr{position:absolute;width:30px;height:30px;border-radius:50%;background:#1e63d6;color:#fff;display:none;place-items:center;font-size:15px;z-index:2;box-shadow:0 2px 6px #0004;touch-action:none}
+#wb.hand .wo.sel .wx,#wb.hand .wo.sel .wm,#wb.hand .wo.sel .wr{display:grid}.wo .wx{top:-16px;left:-16px;background:#d33}.wo .wm{top:-16px;right:-16px;cursor:move}.wo .wr{bottom:-16px;left:-16px;cursor:nwse-resize}
+.wo img{display:block;width:100%;height:auto;pointer-events:none;border-radius:4px}
+.wo table{border-collapse:collapse;width:100%;height:100%;background:#fff;font:1.25rem Tajawal,sans-serif;color:#111;table-layout:fixed}.wo td{border:2px solid #333;padding:6px 8px;min-width:60px;height:44px;vertical-align:middle;text-align:center;outline:none}
+.wo .wt{min-width:60px;font:1.6rem Tajawal,sans-serif;color:#111;padding:4px 8px;outline:none;white-space:pre-wrap}
+#wb:not(.hand) .wo [contenteditable]{pointer-events:none}.wo [contenteditable]{user-select:text;-webkit-user-select:text;cursor:text}
 #pwp{position:fixed;inset:0;background:#000a;z-index:20;display:grid;place-items:center}#pwp[hidden]{display:none}#pwc{color:#f3efe6;background:#0b2f36;width:min(420px,94vw);display:grid;gap:10px}#pwc label{display:grid;gap:4px}#pwc label.rhint{display:flex;gap:6px;align-items:center}#pwc input[type=password],#pwc input[type=text]{direction:ltr}
 #rp,#bgp,#ts{position:fixed;inset:0;background:#000a;z-index:20;display:grid;place-items:center;overflow:auto}#rp[hidden],#bgp[hidden],#ts[hidden]{display:none}
 #tsc{color:#f3efe6;background:#0b2f36;width:min(720px,96vw);max-height:94vh;overflow:auto;display:grid;gap:8px}#tsl{display:grid;gap:8px}
@@ -148,13 +165,16 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <button id="tsb">📖 التسميع</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
 <button id="pwb">⚙ إعدادات المعلمة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٣٧)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٣٨)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div><details id="ab" hidden><summary></summary><div id="abl"></div></details></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
 <input id="u" placeholder="رابط يوتيوب أو كانفا أو جوجل سلايدز" style="flex:1;min-width:140px"><button id="go">عرض</button>
 <button id="mu">المصحف</button><button id="bl">سبورة بيضاء</button><button id="fs" aria-label="ملء الشاشة" title="ملء الشاشة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
-<div id="stage"><img id="img" hidden alt="الصورة المعروضة"><iframe id="view" hidden title="عرض" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><video id="vid" controls hidden></video><div id="pdf" hidden></div></div></div>
+<div id="stage"><img id="img" hidden alt="الصورة المعروضة"><iframe id="view" hidden title="عرض" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><video id="vid" controls hidden></video><div id="pdf" hidden></div><div id="wb" hidden class="pen"><div id="wbw"></div><canvas id="wbc"></canvas><div id="wbh">اكتبي بالقلم • حرّكي السبورة بإصبعين أو بأداة ✋</div>
+<div id="wbm" hidden><button data-a="img">🖼 إضافة صورة</button><button data-a="t2">▦ جدول ٢ × ٢</button><button data-a="t3">▦ جدول ٣ × ٣</button><button data-a="t4">▦ جدول ٤ × ٤</button><button data-a="txt">𝐓 مربع نص</button></div>
+<div id="wbt" role="toolbar" aria-label="أدوات السبورة"><button data-t="hand" title="تحريك واختيار">✋</button><button data-t="p" data-c="#e53935" title="قلم أحمر" class="on"><i style="background:#e53935"></i></button><button data-t="p" data-c="#1e63d6" title="قلم أزرق"><i style="background:#1e63d6"></i></button><button data-t="p" data-c="#2e9d4a" title="قلم أخضر"><i style="background:#2e9d4a"></i></button><button data-t="hl" title="تظليل أصفر"><i style="background:#ffe600;border-radius:3px;width:20px;height:12px"></i></button><button data-t="star" title="نجمة">⭐</button><button data-t="er" title="ممحاة">🧽</button><hr><button data-a="add" title="إضافة">＋</button><button data-a="undo" title="تراجع">↶</button><button data-a="clr" title="مسح السبورة">🗑</button></div>
+<input type="file" id="wbf" accept="image/*" hidden></div></div></div>
 <div id="fu" class="card"><h3>متابعة التميز</h3><small>★ حضور &nbsp;<span style="color:#ff8fc2">★★</span> حفظ متقن &nbsp;<span style="color:#ff8fc2">★</span> حفظ جيد &nbsp;<span style="color:#b48cff">★</span> مراجعة</small><div id="fl"></div></div>
 <div id="bt">
 <div class="card" id="tl"><div class="tb tbT"><h3>المؤقت</h3><svg viewBox="0 0 100 100" width="110" aria-label="المؤقت"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff30" stroke-width="8"/><circle id="rg" cx="50" cy="50" r="44" fill="none" stroke="#e6bd4f" stroke-width="8" stroke-dasharray="276.5" stroke-dashoffset="0" transform="rotate(-90 50 50)"/><text id="tmo" x="50" y="57" text-anchor="middle" font-size="20" fill="#f6efdc">00:00</text></svg><br><select id="mn" aria-label="مدة المؤقت"><option value="30">٣٠ ثانية</option><option value="45">٤٥ ثانية</option><option value="60">دقيقة</option><option value="120">دقيقتان</option><option value="180">٣ دقائق</option><option value="240">٤ دقائق</option><option value="300" selected>٥ دقائق</option><option value="420">٧ دقائق</option><option value="600">١٠ دقائق</option><option value="900">١٥ دقيقة</option><option value="1200">٢٠ دقيقة</option><option value="1800">٣٠ دقيقة</option></select> <button id="tm">ابدأ</button> <button id="tr">إعادة</button></div>
@@ -279,8 +299,8 @@ $("#wdl").onclick=e=>{const n=e.target.dataset?.r;if(!n||!confirm(`إرجاع «
 $("#add").onclick=()=>{const n=$("#nm").value.trim();if(!n||T.students.includes(n))return;T.students.push(n);$("#nm").value="";saveT({students:T.students});render()};
 $("#sws").innerHTML=BG.map((g,i)=>`<button class="sw" style="background:${g}" data-i="${i}" aria-label="خلفية ${i+1}"></button>`).join("");
 $("#sws").onclick=e=>{const b=e.target.closest("button");if(b){bg(+b.dataset.i);saveT({bg:+b.dataset.i});$("#bgx").click()}};
-const show=(src,v)=>{pdfClose();last=src;$("#img").hidden=true;$("#img").removeAttribute("src");$("#view").hidden=v;$("#vid").hidden=!v;(v?$("#vid"):$("#view")).src=src;(v?$("#view"):$("#vid")).src=""};
-const blank=()=>{pdfClose();$("#img").hidden=true;$("#img").removeAttribute("src");$("#view").hidden=$("#vid").hidden=true;$("#view").src="about:blank";$("#vid").removeAttribute("src")};
+const show=(src,v)=>{pdfClose();$("#wb").hidden=true;last=src;$("#img").hidden=true;$("#img").removeAttribute("src");$("#view").hidden=v;$("#vid").hidden=!v;(v?$("#vid"):$("#view")).src=src;(v?$("#view"):$("#vid")).src=""};
+const blank=()=>{pdfClose();$("#wb").hidden=true;$("#img").hidden=true;$("#img").removeAttribute("src");$("#view").hidden=$("#vid").hidden=true;$("#view").src="about:blank";$("#vid").removeAttribute("src")};
 const setImg=u=>{const st=document.body.style;st.backgroundImage=u?`url(${u})`:"";st.backgroundSize="cover";st.backgroundPosition="center"};
 /* لون النص: تلقائي (داكن إذا كانت صورة الخلفية فاتحة) أو أبيض أو أسود */
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
@@ -321,7 +341,62 @@ $("#go").onclick=()=>{let u=$("#u").value.trim(),m;if(!u)return;
  else if(/canva\.link/.test(u)){alert("رابط canva.link المختصر لا يعمل هنا. افتحيه في المتصفح ثم انسخي الرابط الكامل (يبدأ بـ canva.com/design)، أو خذي رابط التضمين من مشاركة ثم تضمين.");return}
  else if(m=u.match(/(https:\/\/www\.canva\.com\/design\/[^/]+\/[^/?]+)/))u=m[1]+"/view?embed";
  show(u,false)};
-$("#mu").onclick=()=>show("mushaf.html",false);$("#bl").onclick=blank;
+$("#mu").onclick=()=>show("mushaf.html",false);/* ===== السبورة البيضاء ===== */
+{
+const WW=3000,WH=2000,wb=$("#wb"),wbw=$("#wbw"),wbc=$("#wbc"),wx=wbc.getContext("2d");
+let px=0,py=0,tool="p",col="#e53935",S=[],U=[],cur=null,dpr=1,wbInit=false;
+const clampP=()=>{px=Math.max(0,Math.min(WW-wb.clientWidth,px));py=Math.max(0,Math.min(WH-wb.clientHeight,py))};
+const W2=(e)=>{const r=wb.getBoundingClientRect();return[e.clientX-r.left+px,e.clientY-r.top+py]};
+function wbSize(){dpr=Math.min(2,devicePixelRatio||1);wbc.width=wb.clientWidth*dpr;wbc.height=wb.clientHeight*dpr;clampP();wbDraw()}
+function starPath(c,x,y,r){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;c.lineTo(x+q*Math.cos(a),y+q*Math.sin(a))}c.closePath()}
+function drawS(o){const c=wx;if(o.t=="star"){starPath(c,o.x,o.y,o.r);c.fillStyle="#f5b301";c.strokeStyle="#b07800";c.lineWidth=2;c.globalAlpha=1;c.fill();c.stroke();return}
+ const P=o.pts;c.globalAlpha=o.a;c.strokeStyle=o.c;c.lineWidth=o.w;c.lineCap=o.a<1?"square":"round";c.lineJoin="round";c.beginPath();c.moveTo(P[0][0],P[0][1]);
+ if(P.length==1)c.lineTo(P[0][0]+.1,P[0][1]);for(let i=1;i<P.length-1;i++){const mx=(P[i][0]+P[i+1][0])/2,my=(P[i][1]+P[i+1][1])/2;c.quadraticCurveTo(P[i][0],P[i][1],mx,my)}if(P.length>1)c.lineTo(P[P.length-1][0],P[P.length-1][1]);c.stroke();c.globalAlpha=1}
+function wbDraw(){wx.setTransform(1,0,0,1,0,0);wx.clearRect(0,0,wbc.width,wbc.height);wx.setTransform(dpr,0,0,dpr,-px*dpr,-py*dpr);S.forEach(o=>o.t!="star"&&o.a<1&&drawS(o));S.forEach(o=>!(o.t!="star"&&o.a<1)&&drawS(o));wbw.style.transform=`translate(${-px}px,${-py}px)`}
+const hint=t=>{const h=$("#wbh");h.textContent=t;h.style.opacity=1;clearTimeout(hint.t);hint.t=setTimeout(()=>h.style.opacity=0,3500)};
+function wbOpen(){wb.hidden=false;if(!wbInit){wbInit=true;new ResizeObserver(wbSize).observe(wb);px=(WW-wb.clientWidth)/2;py=0}wbSize();hint("اكتبي بالقلم • حرّكي السبورة بإصبعين أو بأداة ✋")}
+const setTool=(t,c)=>{tool=t;if(c)col=c;wb.classList.toggle("hand",t=="hand");wb.classList.toggle("pen",t!="hand");
+ $("#wbt").querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t==t&&(t!="p"||b.dataset.c==col)));if(t!="hand")wbw.querySelectorAll(".wo.sel").forEach(o=>o.classList.remove("sel"))};
+$("#wbt").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.t){setTool(b.dataset.t,b.dataset.c);$("#wbm").hidden=true;return}
+ const a=b.dataset.a;if(a=="add"){$("#wbm").hidden=!$("#wbm").hidden;return}$("#wbm").hidden=true;
+ if(a=="undo"){const u=U.pop();if(!u)return;if(u.t=="add")S=S.filter(o=>o!==u.o);else if(u.t=="er")S.push(...u.o);else if(u.t=="obj")u.o.remove();else if(u.t=="clr"){S=u.s;u.objs.forEach(o=>wbw.appendChild(o))}wbDraw()}
+ if(a=="clr"){if(!S.length&&!wbw.children.length)return;if(!confirm("مسح كل ما على السبورة؟"))return;U.push({t:"clr",s:S,objs:[...wbw.children]});S=[];wbw.innerHTML="";wbDraw()}};
+/* الرسم والتحريك: إصبع واحد يرسم، وإصبعان (أو أداة ✋ أو عجلة الفأرة) تحرّك السبورة */
+const ptr=new Map();let pan=null;
+wb.addEventListener("pointerdown",e=>{if(e.target.closest("#wbt,#wbm,.wx,.wm,.wr"))return;if(tool=="hand"&&e.target.closest(".wo"))return;
+ if(tool=="hand")wbw.querySelectorAll(".wo.sel").forEach(o=>o.classList.remove("sel"));
+ $("#wbm").hidden=true;ptr.set(e.pointerId,[e.clientX,e.clientY]);try{wb.setPointerCapture(e.pointerId)}catch{}
+ if(ptr.size>=2||tool=="hand"){if(cur){S=S.filter(o=>o!==cur);U=U.filter(u=>u.o!==cur);cur=null;wbDraw()}const m=mid();pan={x:m[0],y:m[1],px,py};return}
+ const [x,y]=W2(e);
+ if(tool=="star"){const o={t:"star",x,y,r:22};S.push(o);U.push({t:"add",o});wbDraw();return}
+ if(tool=="er"){cur={t:"er",o:[]};erase(x,y);return}
+ cur=tool=="hl"?{c:"#ffe600",w:24,a:.45,pts:[[x,y]]}:{c:col,w:4,a:1,pts:[[x,y]]};S.push(cur);U.push({t:"add",o:cur});wbDraw()});
+const mid=()=>{const v=[...ptr.values()];return[v.reduce((s,p)=>s+p[0],0)/v.length,v.reduce((s,p)=>s+p[1],0)/v.length]};
+function erase(x,y){const r=14;const hit=S.filter(o=>o.t=="star"?Math.hypot(o.x-x,o.y-y)<o.r+r:o.pts.some(p=>Math.hypot(p[0]-x,p[1]-y)<r+o.w/2));if(hit.length){S=S.filter(o=>!hit.includes(o));cur.o.push(...hit);wbDraw()}}
+wb.addEventListener("pointermove",e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pan){const m=mid();px=pan.px-(m[0]-pan.x);py=pan.py-(m[1]-pan.y);clampP();wbDraw();return}
+ if(!cur)return;const [x,y]=W2(e);if(cur.t=="er")return erase(x,y);const l=cur.pts[cur.pts.length-1];if(Math.hypot(l[0]-x,l[1]-y)>1.5){cur.pts.push([x,y]);wbDraw()}});
+const wbUp=e=>{ptr.delete(e.pointerId);if(cur?.t=="er"){if(cur.o.length)U.push({t:"er",o:cur.o})}if(ptr.size==0){cur=null;pan=null}else if(pan){const m=mid();pan={x:m[0],y:m[1],px,py}}};
+wb.addEventListener("pointerup",wbUp);wb.addEventListener("pointercancel",wbUp);
+wb.addEventListener("wheel",e=>{e.preventDefault();px+=e.shiftKey?e.deltaY:e.deltaX;py+=e.shiftKey?0:e.deltaY;clampP();wbDraw()},{passive:false});
+/* العناصر: صورة، جدول، نص — تُحرَّك بالمقبض ✥ وتُكبَّر من الزاوية وتُحذف بـ ✕ (بأداة ✋) */
+function addObj(inner,w,h){const o=document.createElement("div");o.className="wo sel";o.innerHTML=inner+'<b class="wx" title="حذف">✕</b><b class="wm" title="تحريك">✥</b><b class="wr" title="تكبير/تصغير">⤡</b>';
+ o.style.left=(px+wb.clientWidth/2-w/2)+"px";o.style.top=(py+Math.max(20,wb.clientHeight/2-h/2-30))+"px";o.style.width=w+"px";if(h)o.style.height=h+"px";
+ wbw.querySelectorAll(".wo.sel").forEach(x=>x.classList.remove("sel"));wbw.appendChild(o);U.push({t:"obj",o});setTool("hand");return o}
+wbw.addEventListener("pointerdown",e=>{const o=e.target.closest(".wo");if(!o||tool!="hand")return;wbw.querySelectorAll(".wo.sel").forEach(x=>x!==o&&x.classList.remove("sel"));o.classList.add("sel");
+ const h=e.target.closest(".wx,.wm,.wr");if(!h)return;e.preventDefault();e.stopPropagation();if(h.classList.contains("wx")){o.remove();return}
+ const sx=e.clientX,sy=e.clientY,L=o.offsetLeft,T=o.offsetTop,Wd=o.offsetWidth,Hd=o.offsetHeight,mv=h.classList.contains("wm"),ar=o.querySelector("img")?Hd/Wd:0;h.setPointerCapture(e.pointerId);
+ const m=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(mv){o.style.left=Math.max(0,Math.min(WW-Wd,L+dx))+"px";o.style.top=Math.max(0,Math.min(WH-Hd,T+dy))+"px"}
+  else{const nw=Math.max(80,Wd-dx);o.style.left=(L+Wd-nw)+"px";o.style.width=nw+"px";if(!ar&&o.style.height)o.style.height=Math.max(60,Hd+dy)+"px"}};
+ const u=()=>{h.removeEventListener("pointermove",m);h.removeEventListener("pointerup",u)};h.addEventListener("pointermove",m);h.addEventListener("pointerup",u)});
+$("#wbm").onclick=e=>{const a=e.target.closest("button")?.dataset.a;if(!a)return;$("#wbm").hidden=true;
+ if(a=="img")return $("#wbf").click();
+ if(a=="txt"){const o=addObj('<div class="wt" contenteditable="true"></div>',320);setTimeout(()=>o.querySelector(".wt").focus(),50);hint("اكتبي النص • ✥ للتحريك • ✕ للحذف");return}
+ const n=+a[1];addObj("<table>"+`<tr>${'<td contenteditable="true"></td>'.repeat(n)}</tr>`.repeat(n)+"</table>",Math.min(150*n,wb.clientWidth-60),60*n);hint("اضغطي داخل الخانة للكتابة • ✥ للتحريك • ⤡ للتكبير")};
+$("#wbf").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,1400/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+ const w=Math.min(480,wb.clientWidth*.6);addObj(`<img src="${c.toDataURL("image/jpeg",.85)}" alt="">`,w);hint("✥ للتحريك • ⤡ للتكبير • ✕ للحذف")};im.src=URL.createObjectURL(f)};
+$("#bl").onclick=()=>{blank();wbOpen()}}
+
 const IN='<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',OUT='<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>';
 /* ملء الشاشة: الطريقة الرسمية حيث تتوفر، وإلا (آيفون) نكبّر منطقة العرض لتغطي الشاشة كاملة */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;let pfs=false;
