@@ -61,7 +61,7 @@ th{color:var(--gold)}
 <div id="app" hidden>
 <button id="bk" class="ghost" hidden style="margin-bottom:14px">→ رجوع</button>
 
-<section id="vgrid"><div id="grid"></div><div class="bar" style="margin-top:22px"><button id="ax" class="ghost">📊 Excel لكل الحلقات (الأسبوع)</button><label>الشهر <select id="mo"></select></label><button id="mx" class="ghost">📅 التقرير الشهري (Excel)</button><button id="gs" class="ghost">⚙ المعلمات والحلقات</button></div></section>
+<section id="vgrid"><div id="grid"></div><div class="bar" style="margin-top:22px"><button id="ax" class="ghost">📊 Excel لكل الحلقات (الأسبوع)</button><label>الشهر <select id="mo"></select></label><button id="mx" class="ghost">📅 التقرير الشهري (Excel)</button><button id="gs" class="ghost">⚙ المعلمات والحلقات</button><button id="xa" class="ghost">📋 برامج الإكسل لكل الحلقات</button></div><div class="card" id="xap" hidden style="margin-top:16px"></div></section>
 
 <section id="vdetail" hidden>
  <div class="card hd"><div class="ic" id="dic"></div><div class="g"><h2 id="dh"></h2><div id="dm"></div></div><button id="dx">📊 Excel</button><button id="dl" class="ghost">🔗 ربط ملف الإكسل</button></div>
@@ -141,6 +141,18 @@ function icon(i,sv){return`<div class="ic" style="background:${PAL[i%PAL.length]
 function drawGrid(){
  $("#grid").innerHTML=ITEMS.map((it,i)=>`<button class="tile${it.uid?"":" off"}" data-k="${E(it.key)}">${icon(i)}<b>${E(it.h)}</b><small>${E(it.t||"—")}</small></button>`).join("")}
 $("#gs").onclick=openSet;
+/* كل برامج الإكسل في صفحة واحدة: حلقة تحت حلقة، وزر نسخ لكل منها (النسخ من ملف PDF قد يكسر الكود) */
+const mkTok=async it=>{if(!it.xk){const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789",a=crypto.getRandomValues(new Uint8Array(28));
+ const k=[...a].map(x=>c[x%c.length]).join("");await api.setXk(it.uid,k);it.xk=k}return it.xk};
+$("#xa").onclick=async()=>{const P=$("#xap");if(!P.hidden){P.hidden=true;return}P.hidden=false;P.textContent="جارٍ التجهيز…";
+ try{const tpl=await (await fetch("excel-script.txt",{cache:"no-store"})).text(),L=ITEMS.filter(i=>i.uid);
+  for(const it of L)await mkTok(it);
+  P.innerHTML=`<h3 style="margin-top:0">📋 برامج الإكسل لكل الحلقات (${L.length})</h3><p style="opacity:.85">لكل حلقة: اضغطي «نسخ»، ثم في ملف تلك الحلقة: تشغيل تلقائي ← «تحديث التحضير» ← تحرير ← Ctrl+A ← لصق ← 💾 حفظ. تُحفظ علامة ✓ على ما نسختِه في هذه الجلسة.</p>`+
+   L.map((it,i)=>`<div class="rowc" style="justify-content:space-between;padding:10px 0;border-top:1px solid #ffffff22"><span><b>${i+1}. ${E(it.h)}</b> <small style="opacity:.8">${E(it.t||"")}</small></span><button data-i="${i}">📋 نسخ برنامج الحلقة</button></div>`).join("");
+  P.onclick=async e=>{const b=e.target.closest("button[data-i]");if(!b)return;const code=tpl.replace("__TOKEN__",L[+b.dataset.i].xk);
+   try{await navigator.clipboard.writeText(code)}catch{const t=document.createElement("textarea");t.value=code;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}
+   b.textContent="✓ تم النسخ";b.classList.add("ghost")}}
+ catch{P.textContent="تعذر التجهيز. تأكدي من الاتصال ثم أعيدي المحاولة."}};
 $("#grid").onclick=e=>{const b=e.target.closest(".tile");if(b)openItem(b.dataset.k)};
 $("#bk").onclick=()=>show("grid");
 
@@ -168,8 +180,7 @@ const cols=()=>[{wch:26},...DN.map(()=>({wch:16})),{wch:12},{wch:10}];
 async function xl(){try{await XL();return true}catch{alert("تعذر تحميل أداة Excel. تأكدي من الاتصال بالإنترنت.");return false}}
 /* ربط ملف الإكسل: رمز سري لكل حلقة + برنامج نصي جاهز يُلصق مرة واحدة في ملف الحلقة (تشغيل تلقائي) */
 $("#dl").onclick=async()=>{if(!CUR?.uid)return;const P=$("#dlp");P.hidden=false;P.textContent="جارٍ التجهيز…";
- try{if(!CUR.xk){const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789",a=crypto.getRandomValues(new Uint8Array(28));
-   const k=[...a].map(x=>c[x%c.length]).join("");await api.setXk(CUR.uid,k);CUR.xk=k}
+ try{await mkTok(CUR);
   const code=(await (await fetch("excel-script.txt",{cache:"no-store"})).text()).replace("__TOKEN__",CUR.xk);
   P.innerHTML=`<h3 style="margin-top:0">🔗 ربط ملف الإكسل — ${E(CUR.h)}</h3>
   <ol style="line-height:1.9"><li>افتحي ملف الحلقة من الجمعية في المتصفح (مسجّلة الدخول)، ثم تبويب <b>تشغيل تلقائي</b> ← <b>برنامج نصي جديد</b> ← <b>كتابة برنامج نصي</b>.</li>
