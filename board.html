@@ -141,8 +141,8 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <button id="rpb">🏆 التقارير والكؤوس</button>
 <button id="tsb">📖 التسميع</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
-<button id="pwb" class="sm">🔑 تغيير كلمة المرور</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٣١)</small></div>
+<button id="pwb">⚙ إعدادات المعلمة</button>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٣٢)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div><details id="ab" hidden><summary></summary><div id="abl"></div></details></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -167,7 +167,9 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 </nav>
 <div id="cz" hidden><img alt="قيمة الأسبوع"></div>
 <div id="pwp" hidden><form class="card" id="pwc" autocomplete="on">
-<div class="rh"><b>🔑 تغيير كلمة المرور</b><button type="button" id="pwx" aria-label="إغلاق">✕</button></div>
+<div class="rh"><b>⚙ إعدادات المعلمة</b><button type="button" id="pwx" aria-label="إغلاق">✕</button></div>
+<button type="button" id="mdlb">📥 تنزيل المصحف والتلاوات (للعمل دون إنترنت)</button>
+<div class="dh">🔑 تغيير كلمة المرور</div>
 <label>كلمة المرور الحالية<input type="password" id="pw0" autocomplete="current-password" required></label>
 <label>كلمة المرور الجديدة (٦ أحرف أو أرقام على الأقل)<input type="password" id="pw1" autocomplete="new-password" minlength="6" required></label>
 <label>تأكيد كلمة المرور الجديدة<input type="password" id="pw2" autocomplete="new-password" minlength="6" required></label>
@@ -299,7 +301,7 @@ $("#go").onclick=()=>{let u=$("#u").value.trim(),m;if(!u)return;
  else if(/canva\.link/.test(u)){alert("رابط canva.link المختصر لا يعمل هنا. افتحيه في المتصفح ثم انسخي الرابط الكامل (يبدأ بـ canva.com/design)، أو خذي رابط التضمين من مشاركة ثم تضمين.");return}
  else if(m=u.match(/(https:\/\/www\.canva\.com\/design\/[^/]+\/[^/?]+)/))u=m[1]+"/view?embed";
  show(u,false)};
-$("#mu").onclick=()=>show("https://www.islamicbook.ws/2/",false);$("#bl").onclick=blank;
+$("#mu").onclick=()=>show("mushaf.html",false);$("#bl").onclick=blank;
 const IN='<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',OUT='<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>';
 /* ملء الشاشة: الطريقة الرسمية حيث تتوفر، وإلا (آيفون) نكبّر منطقة العرض لتغطي الشاشة كاملة */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;let pfs=false;
@@ -465,6 +467,7 @@ $("#cuc").onchange=e=>{cuc(e.target.checked);LS("nocul",e.target.checked?null:"1
   const pwm=t=>$("#pwm").textContent=t;
   $("#pwb").onclick=()=>{$("#dr").hidden=true;$("#pwc").reset();pwm("");$("#pwp").hidden=false;$("#pw0").focus()};
   $("#pwx").onclick=()=>$("#pwp").hidden=true;
+  $("#mdlb").onclick=()=>{$("#pwp").hidden=true;show("mushaf.html#dl",false)};
   $("#pws").onchange=e=>["#pw0","#pw1","#pw2"].forEach(x=>$(x).type=e.target.checked?"text":"password");
   $("#pwc").onsubmit=async e=>{e.preventDefault();const a=$("#pw0").value,b=$("#pw1").value;
    if(b.length<6)return pwm("الجديدة ٦ أحرف أو أرقام على الأقل.");if(b!=$("#pw2").value)return pwm("التأكيد لا يطابق كلمة المرور الجديدة.");if(a==b)return pwm("الجديدة مثل الحالية.");

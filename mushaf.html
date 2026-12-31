@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>المصحف</title>
+<style>
+/* مصحف المدينة (خط مجمع الملك فهد QCF4) مع البحث والتلاوة والتنزيل للاستخدام دون اتصال */
+:root{--bg:#0b2f36;--gold:#e8bd4f;--tx:#f3efe6;--paper:#fdf8ec;--ink:#1d1a14}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:Tajawal,system-ui,sans-serif;overflow:hidden}
+button,select,input{font:inherit}
+button{background:var(--gold);color:#1a1300;border:0;border-radius:10px;padding:6px 12px;cursor:pointer;font-weight:700}
+button.g{background:#ffffff1c;color:var(--tx);font-weight:400}
+button:disabled{opacity:.5}
+select,input{background:#fff;color:#111;border:0;border-radius:10px;padding:6px 8px;min-width:0}
+#app{display:grid;grid-template-rows:auto 1fr;height:100%}
+#bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 8px;background:#0006}
+#bar .sp{flex:1}
+#pgn{width:64px;text-align:center}
+#stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px 44px}
+#page{background:var(--paper);color:var(--ink);border-radius:12px;box-shadow:0 8px 30px #0008;padding:2.2% 3%;display:flex;flex-direction:column;justify-content:space-between;height:100%;max-width:100%;overflow:hidden;position:relative}
+.ln{display:flex;justify-content:space-between;direction:rtl;white-space:nowrap;line-height:1.6}
+.ln.c{justify-content:center}
+.w{cursor:pointer;border-radius:4px;padding:0 .02em}
+.w.e{color:#7a5b12}
+.hd{color:#7a5b12;text-align:center;width:100%}
+.w.sel{background:#e8bd4f55}.w.pl{background:#4fd1a066}
+#pno{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:12px;color:#7a6a4a}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:64px;padding:0;font-size:24px;background:#ffffff1c;color:var(--tx)}
+#nx{left:4px}#pv{right:4px}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:1.1rem;text-align:center;padding:20px}
+.pan{position:absolute;inset:0;background:#000b;z-index:5;display:flex;justify-content:center;align-items:flex-start;padding:12px;overflow:auto}
+.pan[hidden]{display:none}
+.box{background:var(--bg);border-radius:14px;padding:14px;width:min(640px,100%);display:grid;gap:10px;box-shadow:0 10px 40px #000a}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.hint{opacity:.8;font-size:.9rem;margin:0}
+#sr{display:grid;gap:6px;max-height:60vh;overflow:auto}
+#sr button{text-align:right;font-weight:400;background:#ffffff14;color:var(--tx);line-height:1.6}
+#sr b{color:var(--gold)}
+#jz{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px}
+#jz label{background:#ffffff14;border-radius:10px;padding:6px 4px;text-align:center;font-size:.9rem;cursor:pointer;display:flex;gap:4px;justify-content:center;align-items:center}
+#jz label.ok{outline:2px solid #4fd1a0}
+progress{width:100%;height:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="bar">
+ <select id="su" aria-label="السورة"></select>
+ <select id="ju" aria-label="الجزء"></select>
+ <input id="pgn" type="number" min="1" max="604" aria-label="رقم الصفحة">
+ <button id="sb" class="g" title="البحث بالآية">🔍 بحث</button>
+ <span class="sp"></span>
+ <select id="rc" aria-label="القارئ"></select>
+ <select id="rp" aria-label="تكرار الآية" title="تكرار كل آية"><option value="1">مرة</option><option value="2">×٢</option><option value="3">×٣</option><option value="5">×٥</option></select>
+ <button id="pb" title="استماع">▶</button>
+ <button id="db" class="g" title="التنزيل للاستخدام دون إنترنت">📥</button>
+</div>
+<div id="stage">
+ <button class="nav" id="pv" aria-label="الصفحة السابقة">›</button>
+ <div id="page"><div id="msg">جارٍ التحميل…</div></div>
+ <button class="nav" id="nx" aria-label="الصفحة التالية">‹</button>
+</div>
+</div>
+
+<div class="pan" id="sp" hidden><div class="box">
+ <div class="rh"><b>🔍 البحث بالآية</b><button class="g" data-x>✕</button></div>
+ <input id="sq" placeholder="اكتبي كلمة أو جزءًا من آية (بدون تشكيل)" autocomplete="off">
+ <div id="sr"></div>
+</div></div>
+
+<div class="pan" id="dp" hidden><div class="box">
+ <div class="rh"><b>📥 التنزيل للاستخدام دون إنترنت</b><button class="g" data-x>✕</button></div>
+ <p class="hint">ما يُنزَّل يبقى على هذا الجهاز ويعمل بلا إنترنت. نزّلي ما تحتاجينه فقط لتوفير المساحة.</p>
+ <div class="rh"><span><b>المصحف كاملًا</b> <small id="ms" class="hint"></small></span><button id="mdl">تنزيل المصحف (≈ ٥٥ ميجا)</button></div>
+ <hr style="border-color:#ffffff22;width:100%">
+ <div class="row"><b>التلاوة:</b><select id="drc"></select></div>
+ <p class="hint">اختاري الأجزاء (المحدد بإطار أخضر منزَّل). جزء عمّ = ٣٠.</p>
+ <div id="jz"></div>
+ <div class="row"><button id="adl">تنزيل الأجزاء المحددة</button><button id="adel" class="g">حذف المحدد من الجهاز</button></div>
+ <progress id="pr" max="1" value="0" hidden></progress>
+ <p id="dm" class="hint" role="status"></p>
+ <p id="st" class="hint"></p>
+</div></div>
+
+<audio id="au" preload="auto"></audio>
+<script>
+const $=s=>document.querySelector(s);
+const QV="quran-qcf4@1.1.0",CDN="https://cdn.jsdelivr.net/npm/"+QV+"/";
+const RC=[["Husary_64kbps","الحصري"],["Minshawy_Teacher_128kbps","المنشاوي (المعلم مع الأطفال)"],["Ibrahim_Akhdar_32kbps","إبراهيم الأخضر"]];
+const SIZE={Husary_64kbps:0.0034,Minshawy_Teacher_128kbps:0.0104,Ibrahim_Akhdar_32kbps:0.0015}; // ميجا تقريبًا لكل حرف (مقيسة من جزء عمّ)
+const AU=(r,k)=>{const[s,a]=k.split(":");return`https://everyayah.com/data/${r}/${s.padStart(3,"0")}${a.padStart(3,"0")}.mp3`};
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
+const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const N=s=>s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/[ىی]/g,"ي").replace(/\s+/g," ").trim();
+
+/* التخزين: المصحف في quran-v1 والتلاوات في quran-audio (لا تُمسح عند تحديث الموقع) */
+const cget=async(name,url)=>{try{const c=await caches.open(name),h=await c.match(url);if(h)return h;const r=await fetch(url);if(r.ok)c.put(url,r.clone());return r}catch(e){return fetch(url)}};
+let IX=null,KEYS=[],cur=+LS("mpage")||1,sel=null,fonts=new Set();
+const fontUrl=f=>CDN+"fonts-woff2/"+(f=="QCF4_QBSML"?f:f+"_W")+".woff2";
+async function loadFont(f){if(fonts.has(f))return;const b=await (await cget("quran-v1",fontUrl(f))).arrayBuffer();const ff=new FontFace(f,b);await ff.load();document.fonts.add(ff);fonts.add(f)}
+const pageUrl=p=>CDN+"pages/"+String(p).padStart(3,"0")+".json";
+
+async function init(){
+ IX=await (await cget("quran-v1","quran-index.json")).json();
+ let g=0;KEYS=[];IX.s.forEach((s,i)=>{for(let a=1;a<=s[1];a++)KEYS.push((i+1)+":"+a)});
+ $("#su").innerHTML=IX.s.map((s,i)=>`<option value="${i}">${AR(i+1)}. ${s[0]}</option>`).join("");
+ $("#ju").innerHTML=IX.j.map((j,i)=>`<option value="${i}">الجزء ${AR(i+1)}</option>`).join("");
+ $("#rc").innerHTML=$("#drc").innerHTML=RC.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join("");
+ $("#rc").value=LS("mrc")||RC[0][0];$("#rp").value=LS("mrp")||"1";
+ if(location.hash=="#dl")openDl();
+ go(cur)}
+const gi=k=>{const[s,a]=k.split(":").map(Number);let n=0;for(let i=0;i<s-1;i++)n+=IX.s[i][1];return n+a-1};
+const juzOf=p=>{let j=0;IX.j.forEach((x,i)=>{if(IX.p[gi(x.join(":"))]<=p)j=i});return j};
+
+let PD=null,seq=0;
+async function go(p,hi){p=Math.max(1,Math.min(604,p));cur=p;LS("mpage",p);$("#pgn").value=p;const my=++seq;
+ try{PD=await (await cget("quran-v1",pageUrl(p))).json();const fs=new Set(["QCF4_QBSML"]);PD.lines.forEach(l=>l.words.forEach(w=>fs.add(w.font)));await Promise.all([...fs].map(loadFont))}
+ catch{if(my==seq)$("#page").innerHTML='<div id="msg">تعذر تحميل الصفحة. تأكدي من الاتصال، أو نزّلي المصحف من 📥 لاستخدامه دون إنترنت.</div>';return}
+ if(my!=seq)return;
+ const s=PD.surahs?.[0]?.id||1;$("#su").value=s-1;$("#ju").value=juzOf(p);
+ const c=p<=2;
+ $("#page").innerHTML=PD.lines.map(l=>{const t=l.words[0]?.type;
+  if(t=="surah_header"||t=="bismillah")return`<div class="ln c"><span class="hd" style="font-family:'${l.words[0].font}'">${l.words.map(w=>w.char).join("")}</span></div>`;
+  return`<div class="ln${c?" c":""}">`+l.words.map(w=>`<span class="w${w.type=="end"?" e":""}" data-k="${w.verse_key||""}" style="font-family:'${w.font}'">${w.char}</span>`).join("")+`</div>`}).join("")+`<div id="pno">${AR(p)}</div>`;
+ fit();if(hi)mark(hi,"sel");if(playing&&KEYS[pi])mark(KEYS[pi],"pl")}
+/* حجم الخط: يملأ الارتفاع ولا يتجاوز العرض */
+function fit(){const pg=$("#page"),st=$("#stage"),H=st.clientHeight-12,ls=[...pg.querySelectorAll(".ln")];if(!ls.length)return;
+ pg.style.width="auto";pg.style.fontSize="20px";ls.forEach(l=>l.style.justifyContent="flex-start");
+ const mw=Math.max(...ls.map(l=>l.scrollWidth)),W=st.clientWidth-100;
+ let f=Math.min(H/(ls.length*1.6+1.5),20*W/(mw*1.07));f=Math.max(10,f);pg.style.fontSize=f+"px";
+ ls.forEach(l=>l.style.justifyContent="");pg.style.width=(Math.max(...ls.map(l=>l.scrollWidth))*1.07+f)+"px"}
+addEventListener("resize",()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,120)});
+const mark=(k,c)=>{document.querySelectorAll(".w."+c).forEach(x=>x.classList.remove(c));if(k)document.querySelectorAll(`.w[data-k="${k}"]`).forEach(x=>x.classList.add(c))};
+
+$("#page").onclick=e=>{const w=e.target.closest(".w");if(!w||!w.dataset.k)return;sel=w.dataset.k;mark(sel,"sel");play(gi(sel))};
+$("#nx").onclick=()=>go(cur+1);$("#pv").onclick=()=>go(cur-1);
+$("#pgn").onchange=e=>go(+e.target.value||1);
+$("#su").onchange=e=>go(IX.s[+e.target.value][2]);
+$("#ju").onchange=e=>go(IX.p[gi(IX.j[+e.target.value].join(":"))]);
+addEventListener("keydown",e=>{if(e.target.tagName=="INPUT")return;if(e.key=="ArrowLeft")go(cur+1);if(e.key=="ArrowRight")go(cur-1)});
+let tx=null;$("#stage").addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});
+$("#stage").addEventListener("touchend",e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>60)go(cur+(d>0?1:-1))});
+
+/* البحث */
+$("#sb").onclick=()=>{$("#sp").hidden=false;$("#sq").focus()};
+document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>b.closest(".pan").hidden=true);
+$("#sq").oninput=()=>{clearTimeout($("#sq").t);$("#sq").t=setTimeout(()=>{const q=N($("#sq").value);if(q.length<2){$("#sr").innerHTML="";return}
+ const r=[];for(let i=0;i<IX.t.length&&r.length<60;i++)if(IX.t[i].includes(q))r.push(i);
+ $("#sr").innerHTML=r.length?r.map(i=>{const[s,a]=KEYS[i].split(":"),t=IX.t[i],x=t.indexOf(q),sn=(x>40?"…":"")+t.slice(Math.max(0,x-40),x)+"<b>"+t.slice(x,x+q.length)+"</b>"+t.slice(x+q.length,x+q.length+50)+"…";
+  return`<button data-i="${i}">${IX.s[s-1][0]} ${AR(a)} — ${sn}</button>`}).join(""):'<p class="hint">لا نتائج. جرّبي كلمة أخرى.</p>'},200)};
+$("#sr").onclick=e=>{const b=e.target.closest("button[data-i]");if(!b)return;const i=+b.dataset.i;sel=KEYS[i];$("#sp").hidden=true;go(IX.p[i],sel)};
+
+/* التلاوة: من الآية المختارة وتتابع، مع التكرار وقلب الصفحة تلقائيًا */
+const au=$("#au");let playing=false,pi=0,rep=0,burl=null;
+$("#rc").onchange=e=>{LS("mrc",e.target.value);if(playing)play(pi)};$("#rp").onchange=e=>LS("mrp",e.target.value);
+async function src(k){const u=AU($("#rc").value,k);try{const c=await caches.open("quran-audio"),h=await c.match(u);if(h){if(burl)URL.revokeObjectURL(burl);burl=URL.createObjectURL(await h.blob());return burl}}catch{}return u}
+async function play(i){pi=i;rep=0;playing=true;$("#pb").textContent="⏸";const k=KEYS[i];
+ const p=IX.p[i];if(p!=cur)await go(p);mark(k,"pl");au.src=await src(k);au.play().catch(()=>stop())}
+function stop(){playing=false;au.pause();$("#pb").textContent="▶";mark(null,"pl")}
+au.onended=()=>{if(!playing)return;if(++rep<+$("#rp").value){au.currentTime=0;au.play();return}if(pi+1<KEYS.length)play(pi+1);else stop()};
+au.onerror=()=>{if(playing){stop();alert("تعذر تشغيل التلاوة. تأكدي من الاتصال أو نزّلي هذا الجزء من 📥.")}};
+$("#pb").onclick=()=>{if(playing)return stop();let i=sel?gi(sel):-1;if(i<0||IX.p[i]!=cur){const w=document.querySelector(".w[data-k]:not([data-k=''])");i=w?gi(w.dataset.k):0}play(i)};
+
+/* التنزيل */
+const JR=j=>{const a=gi(IX.j[j].join(":")),b=j<29?gi(IX.j[j+1].join(":")):KEYS.length;return[a,b]};
+async function openDl(){$("#dp").hidden=false;await drawDl()}
+$("#db").onclick=openDl;
+async function have(name){try{return new Set((await (await caches.open(name)).keys()).map(r=>r.url))}catch{return new Set}}
+async function drawDl(){const r=$("#drc").value,h=await have("quran-audio"),m=await have("quran-v1");
+ const mp=[...Array(604)].filter((_,i)=>m.has(pageUrl(i+1))).length;$("#ms").textContent=mp==604?"✓ منزَّل":`(${AR(mp)} من ٦٠٤ صفحة)`;
+ $("#jz").innerHTML=IX.j.map((_,j)=>{const[a,b]=JR(j);let n=0;for(let i=a;i<b;i++)if(h.has(AU(r,KEYS[i])))n++;const ok=n==b-a;
+  return`<label class="${ok?"ok":""}" title="${n} من ${b-a} آية"><input type="checkbox" value="${j}">${AR(j+1)}</label>`}).join("");
+ try{const e=await navigator.storage.estimate();$("#st").textContent=`المساحة المستخدمة على هذا الجهاز: ${Math.round(e.usage/1048576)} ميجا`}catch{}}
+$("#drc").onchange=()=>{drawDl();$("#dm").textContent=""};
+const chosen=()=>[...$("#jz").querySelectorAll("input:checked")].map(x=>+x.value);
+$("#jz").onchange=()=>{const r=$("#drc").value;let n=0,ch=0;chosen().forEach(j=>{const[a,b]=JR(j);n+=b-a;for(let i=a;i<b;i++)ch+=IX.t[i].length});$("#dm").textContent=n?`المحدد: ${AR(n)} آية ≈ ${AR(Math.max(1,Math.round(ch*SIZE[r])))} ميجا تقريبًا`:""};
+let busy=false;
+async function grab(urls,name,label){if(busy)return;busy=true;try{navigator.storage?.persist?.()}catch{}
+ const pr=$("#pr"),c=await caches.open(name),h=await have(name),todo=urls.filter(u=>!h.has(u));pr.hidden=false;pr.max=todo.length||1;pr.value=0;let fail=0,k=0;
+ const work=async()=>{while(k<todo.length){const u=todo[k++];try{const r=await fetch(u);if(r.ok)await c.put(u,r);else fail++}catch{fail++}pr.value++;$("#dm").textContent=`${label}: ${AR(pr.value)} من ${AR(todo.length)}`}};
+ await Promise.all([work(),work(),work(),work()]);busy=false;pr.hidden=true;
+ $("#dm").textContent=fail?`انتهى مع ${AR(fail)} ملف لم يُنزَّل (تحقّقي من الاتصال ثم أعيدي، يُكمل من حيث توقف).`:"✓ تم التنزيل";drawDl()}
+$("#mdl").onclick=()=>{const f=new Set(["QCF4_QBSML"]);for(let i=1;i<=47;i++)f.add("QCF4_Hafs_"+String(i).padStart(2,"0"));
+ grab([...[...Array(604)].map((_,i)=>pageUrl(i+1)),...[...f].map(fontUrl),new URL("quran-index.json",location.href).href],"quran-v1","المصحف")};
+$("#adl").onclick=()=>{const r=$("#drc").value,u=[];chosen().forEach(j=>{const[a,b]=JR(j);for(let i=a;i<b;i++)u.push(AU(r,KEYS[i]))});if(!u.length)return $("#dm").textContent="اختاري جزءًا أو أكثر.";grab(u,"quran-audio","التلاوة")};
+$("#adel").onclick=async()=>{const r=$("#drc").value,js=chosen();if(!js.length)return $("#dm").textContent="اختاري الأجزاء المراد حذفها.";if(!confirm("حذف تلاوة الأجزاء المحددة من هذا الجهاز؟"))return;
+ const c=await caches.open("quran-audio");for(const j of js){const[a,b]=JR(j);for(let i=a;i<b;i++)await c.delete(AU(r,KEYS[i]))}$("#dm").textContent="✓ تم الحذف";drawDl()};
+addEventListener("hashchange",()=>{if(location.hash=="#dl")openDl()});
+init().catch(()=>$("#page").innerHTML='<div id="msg">تعذر تحميل المصحف. تأكدي من الاتصال بالإنترنت.</div>');
+</script>
+</body>
+</html>
