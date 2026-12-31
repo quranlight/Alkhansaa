@@ -1,6 +1,7 @@
-// تحديث التحضير من سبورة الحلقة إلى ورقة «التحضير اليومي ف2»
+// تحديث الحضور والتميز من سبورة الحلقة إلى ورقتي «التحضير اليومي ف2» و«المتابعة اليومية ف2»
 // يُلصق مرة واحدة في ملف الحلقة، ثم يكفي الضغط على «تشغيل» أو زر البرنامج
-// ✓ حاضرة، «غ ب» غياب بعذر، «غ» غياب بدون عذر — كما سجلته المعلمة في السبورة
+// التحضير: ✓ حاضرة، «غ ب» غياب بعذر، «غ» غياب بدون عذر — كما سجلته المعلمة في السبورة
+// المتابعة: تقييم الحفظ والمراجعة (ممتاز، جيد جدًا، جيد، إعادة، غ) — من نجوم المعلمة أو زر التسميع
 const TOKEN = "__TOKEN__";
 const MARK: { [c: string]: string } = { "1": "✓", "0": "غ ب", "2": "غ" };
 
@@ -73,4 +74,69 @@ async function main(workbook: ExcelScript.Workbook) {
   const notIn = boardNames.filter(b => matched.indexOf(b) < 0 && withdrawn.indexOf(b) < 0);
   if (notIn.length) console.log("أسماء في السبورة لم أجدها في الملف: " + notIn.join("، "));
   console.log("أيام في السبورة: " + Object.keys(board).join("، "));
+  follow(workbook, fields, find, digits, norm);
+}
+
+// ورقة المتابعة: لكل طالبة صفان (حفظ ثم مراجعة)، واسمها في الصف الأول
+function follow(workbook: ExcelScript.Workbook, fields: { [k: string]: { stringValue?: string } }, find: (n: string) => string, digits: (s: string) => string, norm: (s: string) => string) {
+  const ws = workbook.getWorksheets().find(s => s.getName().includes("المتابعة") && /2|٢/.test(s.getName()));
+  if (!ws) { console.log("لم أجد ورقة المتابعة ف2"); return; }
+  // تقييمات السبورة: التاريخ ← الاسم ← [حفظ، مراجعة] بالأرقام 1 ممتاز … 5 غ، 0 فارغ
+  const ev: { [d: string]: { [n: string]: string[] } } = {};
+  for (const k of Object.keys(fields)) {
+    if (k[0] != "e") continue;
+    const p = (fields[k].stringValue || "").split("\t");
+    if (p.length < 4) continue;
+    const day: { [n: string]: string[] } = {};
+    for (let i = 1; i + 2 < p.length; i += 3) day[p[i]] = [p[i + 1], p[i + 2]];
+    ev[p[0]] = day;
+  }
+  if (!Object.keys(ev).length) { console.log("المتابعة: لا توجد تقييمات بعد"); return; }
+  const r = ws.getUsedRange();
+  const r0 = r.getRowIndex(), c0 = r.getColumnIndex();
+  const t = r.getTexts();
+  let hr = -1;
+  for (let i = 0; i < t.length && hr < 0; i++) if (t[i].filter(x => /^\d{1,2}\/\d{1,2}$/.test(digits(x))).length > 3) hr = i;
+  if (hr < 0) { console.log("المتابعة: لم أجد صف التواريخ"); return; }
+  let nc = -1;
+  for (let i = 0; i <= hr && nc < 0; i++) nc = t[i].findIndex(x => x.includes("اسم"));
+  if (nc < 0) nc = 1;
+  // كلمات القائمة المنسدلة كما هي في الملف (مثل «جيدجداً»)، وإن لم توجد فالكلمات المعتادة
+  const loose = (s: string) => norm(s).replace(/\s/g, "").replace(/ا$/, "");
+  let words: string[] = ["ممتاز", "جيد جداً", "جيد", "إعادة", "غ"];
+  let fi = hr + 2;
+  for (let i = hr + 1; i < t.length; i++) if (t[i].slice(0, nc + 3).some(x => x.trim() == "حفظ")) { fi = i; break; }
+  const first = r0 + fi;
+  for (let j = 0; j < t[hr].length; j++) {
+    if (!/^\d{1,2}\/\d{1,2}$/.test(digits(t[hr][j]))) continue;
+    const rule = ws.getCell(first, c0 + j).getDataValidation().getRule();
+    const src: string = rule && rule.list ? String(rule.list.source) : "";
+    if (src && src.charAt(0) != "=") {
+      const li = src.split(/[,،;]/).map(x => x.trim());
+      words = words.map(w => li.find(x => loose(x) == loose(w)) || w);
+    }
+    break;
+  }
+  const known = words.map(loose);
+  let written = 0, matched = 0;
+  for (let i = hr + 1; i + 1 < t.length; i++) {
+    const raw = t[i][nc].trim();
+    if (!raw) continue;
+    const b = find(raw.replace(/\s*\(منسحبة\)\s*$/, ""));
+    if (!b) continue;
+    matched++;
+    for (let j = 0; j < t[hr].length; j++) {
+      const day = ev[digits(t[hr][j])];
+      if (!day || !day[b]) continue;
+      for (let k = 0; k < 2; k++) {
+        const c = +day[b][k];
+        if (!(c >= 1 && c <= 5)) continue;
+        const v = words[c - 1], cur = t[i + k][j].trim();
+        // لا يكتب فوق شيء آخر كتبته المعلمة بيدها (مثل اسم سورة)
+        if (cur != v && (cur == "" || known.indexOf(loose(cur)) >= 0)) { ws.getCell(r0 + i + k, c0 + j).setValue(v); written++; }
+      }
+    }
+    i++;
+  }
+  console.log("المتابعة ✓ — خانات حُدّثت: " + written + " — طالبات مطابقات: " + matched);
 }

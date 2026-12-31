@@ -92,7 +92,10 @@ button.sm{background:#ffffff26;color:var(--tx);font-weight:400}#wm{display:block
 #hot i{width:60px;height:6px;border-radius:3px;background:#0b3b4466;margin-top:max(8px,env(safe-area-inset-top))}
 @media(prefers-reduced-motion:reduce){#cn.isfs #bar{transition:none}}
 body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-index:50;display:flex!important;height:auto!important;min-height:0;margin:0;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}body.pfs #tabs{display:none!important}
-#rp,#bgp{position:fixed;inset:0;background:#000a;z-index:20;display:grid;place-items:center;overflow:auto}#rp[hidden],#bgp[hidden]{display:none}
+#rp,#bgp,#ts{position:fixed;inset:0;background:#000a;z-index:20;display:grid;place-items:center;overflow:auto}#rp[hidden],#bgp[hidden],#ts[hidden]{display:none}
+#tsc{background:#0b2f36;width:min(720px,96vw);max-height:94vh;overflow:auto;display:grid;gap:8px}#tsl{display:grid;gap:8px}
+.tsr{background:#ffffff0f;border-radius:12px;padding:8px 12px;display:grid;gap:6px}.tsr>b{font-size:1.05rem}.tsg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.tsg>span{width:64px;opacity:.85;font-size:.9rem}
+.tsg button{padding:5px 11px;font-size:.9rem;border-radius:20px;background:#ffffff14;color:inherit;border:1px solid #ffffff30;min-width:0}.tsg button.au{outline:2px dashed #ffb340;outline-offset:1px}.tsg button.on{background:#ffb340;color:#1a1300;border-color:#ffb340;font-weight:700}
 #bgp{background:#0005}#bgc{background:#0b2f36;width:min(420px,94vw);display:grid;gap:10px}#bgc .dh{margin-top:4px}#bgc #sws{gap:12px!important;flex-wrap:wrap}#bgc .sw{width:46px;height:46px;border-radius:12px}#bgc #txc{width:100%}
 #rpc{background:#0b2f36;width:min(720px,96vw);max-height:94vh;overflow:auto;display:grid;gap:10px}
 .rtabs{display:flex;gap:6px;background:#ffffff12;padding:4px;border-radius:12px}.rtabs button{flex:1;background:none;color:var(--tx);font-weight:400;padding:10px 6px}
@@ -135,8 +138,9 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <details id="wdb" hidden><summary></summary><div id="wdl"></div></details>
 <div class="dh"></div>
 <button id="rpb">🏆 التقارير والكؤوس</button>
+<button id="tsb">📖 التسميع</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٢٨)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٢٩)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div><details id="ab" hidden><summary></summary><div id="abl"></div></details></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -169,6 +173,10 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <div class="dh">لون النص</div>
 <label class="row" style="align-items:center"><select id="txc" aria-label="لون النص"><option value="auto">تلقائي حسب الخلفية</option><option value="light">أبيض</option><option value="dark">أسود</option></select></label>
 </div></div>
+<div id="ts" hidden><div class="card" id="tsc">
+<div class="rh"><b>📖 التسميع: تقييم اليوم</b><button id="tsx" aria-label="إغلاق">✕</button></div>
+<p class="rhint">يُقيَّم تلقائيًا من النجوم (حفظ متقن = ممتاز، حفظ جيد = جيد جدًا، مراجعة = ممتاز)، والغائبة «غ». الإطار المنقّط تلقائي؛ اضغطي تقييمًا لتغييره، واضغطيه مرة ثانية للرجوع للتلقائي.</p>
+<div id="tsl"></div></div></div>
 <div id="rp" hidden><div class="card" id="rpc">
 <div class="rh"><b>التقارير والكؤوس</b><button id="rpx" aria-label="إغلاق">✕</button></div>
 <div class="rh"><select id="rw"><option value="0">هذا الأسبوع</option><option value="1">الأسبوع الماضي</option></select>
@@ -406,6 +414,15 @@ async function poster(g,title){
  names.forEach((m,i)=>{let f=lh*.6;x.font=`700 ${f}px Tajawal`;while(x.measureText(m).width>cw-16&&f>14){f-=2;x.font=`700 ${f}px Tajawal`}x.fillText(m,W*t.px+zw-((i%cols)+.5)*cw,z0+Math.floor(i/cols)*lh+lh*.7)});
  const url=c.toDataURL("image/png");$("#pi").src=url;$("#dl").href=url;$("#pi").hidden=$("#po").hidden=false}
 
+/* التسميع: تقييم الحفظ والمراجعة للحاضرات اليوم (1 ممتاز … 5 غ)، تلقائي من النجوم ويمكن تغييره */
+const GW=["ممتاز","جيد جدًا","جيد","إعادة","غ"],GK=["gh","gr"];
+const gAuto=(s,k)=>!s?.a?5:k?(s.r?1:0):(s.f?1:s.m?2:0),grade=(s,k)=>s?.a?(s[GK[k]]||gAuto(s,k)):5;
+function drawTs(){const ns=byArr().filter(n=>D.s[n]?.a);
+ $("#tsl").innerHTML=ns.length?ns.map(n=>{const s=D.s[n];return`<div class="tsr"><b>${E(n)}</b>`+["الحفظ","المراجعة"].map((l,k)=>`<div class="tsg"><span>${l}</span>`+GW.map((w,i)=>`<button data-n="${E(n)}" data-k="${k}" data-v="${i+1}" class="${s[GK[k]]==i+1?"on":!s[GK[k]]&&gAuto(s,k)==i+1?"au":""}">${w}</button>`).join("")+`</div>`).join("")+`</div>`}).join(""):'<p class="rhint">لا توجد حاضرات اليوم بعد.</p>'}
+$("#tsl").onclick=e=>{const b=e.target.closest("button[data-v]");if(!b)return;const s=D.s[b.dataset.n];if(!s)return;const f=GK[+b.dataset.k],v=+b.dataset.v;
+ if(s[f]==v)delete s[f];else s[f]=v;saveD();drawTs()};
+$("#tsb").onclick=()=>{$("#dr").hidden=true;drawTs();$("#ts").hidden=false};$("#tsx").onclick=()=>$("#ts").hidden=true;
+$("#ts").onclick=e=>{if(e.target.id=="ts")$("#ts").hidden=true};
 $("#rpb").onclick=()=>{$("#dr").hidden=true;openRp()};$("#rpx").onclick=()=>$("#rp").hidden=true;
 $("#rw").onchange=$("#th").onchange=openRp;
 $("#gen").onclick=()=>rg=="a"?poster("a","المواظبات"):poster("t","المتميزات");
@@ -440,17 +457,19 @@ $("#cuc").onchange=e=>{cuc(e.target.checked);LS("nocul",e.target.checked?null:"1
    /* سطر يوم: الطالبات الحاليات + المنسحبات بعد ذلك اليوم */
    const xLine=(k,d)=>{const ns=[...T.students,...Object.keys(T.wd||{}).filter(n=>T.wd[n]>k)],s=d?.s||{};if(!ns.some(n=>s[n]?.a))return"";
     return[new Date(k+"T12:00").toLocaleDateString("en-u-ca-islamic-umalqura",{month:"numeric",day:"numeric"}),...ns.flatMap(n=>[n,s[n]?.a?1:s[n]?.u?2:0])].join("\t")};
+   const eLine=(k,d)=>{const ns=[...T.students,...Object.keys(T.wd||{}).filter(n=>T.wd[n]>k)],s=d?.s||{};if(!ns.some(n=>s[n]?.a))return"";
+    return[new Date(k+"T12:00").toLocaleDateString("en-u-ca-islamic-umalqura",{month:"numeric",day:"numeric"}),...ns.flatMap(n=>[n,grade(s[n],0),grade(s[n],1)])].join("\t")};
    const xBase=()=>({uid:u.uid,st:T.students.join("\t"),wd:Object.entries(T.wd||{}).flat().join("\t")});
    let xt=0;const pushX=()=>{if(!T.xk)return;clearTimeout(xt);xt=setTimeout(()=>{
-    setDoc(doc(db,"exports",T.xk),{...xBase(),["d"+key.replace(/-/g,"")]:xLine(key,D)},{merge:true}).catch(()=>{})},1500)};
+    setDoc(doc(db,"exports",T.xk),{...xBase(),["d"+key.replace(/-/g,"")]:xLine(key,D),["e"+key.replace(/-/g,"")]:eLine(key,D)},{merge:true}).catch(()=>{})},1500)};
    /* زر التحديث: يرسل كل أيام آخر ٢٠٠ يوم (لو عُدّل يوم سابق أو رُبط الملف متأخرًا) */
    $("#xu").onclick=async()=>{const b=$("#xu"),t0=b.textContent;
     /* ينسخ رابط ملف الجمعية أولًا (سفاري يسمح بالنسخ لحظة الضغط فقط) ثم يرسل */
     let cp=false;if(T.xl){try{await navigator.clipboard.writeText(T.xl);cp=true}catch{}}
     b.disabled=true;b.textContent="جارٍ الإرسال…";
     try{const lim=new Date(Date.now()-200*864e5).toLocaleDateString("en-CA"),o=xBase();
-     (await getDocs(collection(db,"teachers",u.uid,"days"))).forEach(x=>{if(x.id>=lim&&x.id!=key)o["d"+x.id.replace(/-/g,"")]=xLine(x.id,x.data())});
-     o["d"+key.replace(/-/g,"")]=xLine(key,D);await setDoc(doc(db,"exports",T.xk),o,{merge:true});
+     (await getDocs(collection(db,"teachers",u.uid,"days"))).forEach(x=>{if(x.id>=lim&&x.id!=key){o["d"+x.id.replace(/-/g,"")]=xLine(x.id,x.data());o["e"+x.id.replace(/-/g,"")]=eLine(x.id,x.data())}});
+     o["d"+key.replace(/-/g,"")]=xLine(key,D);o["e"+key.replace(/-/g,"")]=eLine(key,D);await setDoc(doc(db,"exports",T.xk),o,{merge:true});
      b.textContent=cp?"✓ تم الإرسال ونُسخ رابط الملف: الصقيه في سفاري واضغطي «تحديث التحضير»":"✓ تم الإرسال. افتحي ملف الجمعية واضغطي «تحديث التحضير»";
      if(T.xl&&!cp)prompt("انسخي رابط ملف الجمعية:",T.xl);setTimeout(()=>{b.textContent=t0;b.disabled=false},8000)}
     catch{b.textContent="تعذر الإرسال، تأكدي من الاتصال";setTimeout(()=>{b.textContent=t0;b.disabled=false},4000)}};
