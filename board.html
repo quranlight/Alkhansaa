@@ -92,6 +92,7 @@ button.sm{background:#ffffff26;color:var(--tx);font-weight:400}#wm{display:block
 #hot i{width:60px;height:6px;border-radius:3px;background:#0b3b4466;margin-top:max(8px,env(safe-area-inset-top))}
 @media(prefers-reduced-motion:reduce){#cn.isfs #bar{transition:none}}
 body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-index:50;display:flex!important;height:auto!important;min-height:0;margin:0;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}body.pfs #tabs{display:none!important}
+#pwp{position:fixed;inset:0;background:#000a;z-index:20;display:grid;place-items:center}#pwp[hidden]{display:none}#pwc{color:#f3efe6;background:#0b2f36;width:min(420px,94vw);display:grid;gap:10px}#pwc label{display:grid;gap:4px}#pwc label.rhint{display:flex;gap:6px;align-items:center}#pwc input[type=password],#pwc input[type=text]{direction:ltr}
 #rp,#bgp,#ts{position:fixed;inset:0;background:#000a;z-index:20;display:grid;place-items:center;overflow:auto}#rp[hidden],#bgp[hidden],#ts[hidden]{display:none}
 #tsc{color:#f3efe6;background:#0b2f36;width:min(720px,96vw);max-height:94vh;overflow:auto;display:grid;gap:8px}#tsl{display:grid;gap:8px}
 .tsr{background:#ffffff0f;border-radius:12px;padding:8px 12px;display:grid;gap:6px}.tsr>b{font-size:1.05rem}.tsg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.tsg>span{width:64px;opacity:.85;font-size:.9rem}
@@ -140,7 +141,8 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <button id="rpb">🏆 التقارير والكؤوس</button>
 <button id="tsb">📖 التسميع</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٣٠)</small></div>
+<button id="pwb" class="sm">🔑 تغيير كلمة المرور</button>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٣١)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div><details id="ab" hidden><summary></summary><div id="abl"></div></details></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -164,6 +166,15 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <button role="tab" data-t="bt"><span aria-hidden="true">⏱</span>الأدوات</button>
 </nav>
 <div id="cz" hidden><img alt="قيمة الأسبوع"></div>
+<div id="pwp" hidden><form class="card" id="pwc" autocomplete="on">
+<div class="rh"><b>🔑 تغيير كلمة المرور</b><button type="button" id="pwx" aria-label="إغلاق">✕</button></div>
+<label>كلمة المرور الحالية<input type="password" id="pw0" autocomplete="current-password" required></label>
+<label>كلمة المرور الجديدة (٦ أحرف أو أرقام على الأقل)<input type="password" id="pw1" autocomplete="new-password" minlength="6" required></label>
+<label>تأكيد كلمة المرور الجديدة<input type="password" id="pw2" autocomplete="new-password" minlength="6" required></label>
+<label class="rhint"><input type="checkbox" id="pws"> إظهار كلمات المرور</label>
+<p id="pwm" class="rhint" role="status"></p>
+<button id="pwg">حفظ كلمة المرور</button>
+<p class="rhint">احفظيها في مكان آمن: لا يمكن استرجاعها إن نُسيت.</p></form></div>
 <div id="bgp" hidden><div class="card" id="bgc">
 <div class="rh"><b>التحكم بالخلفية</b><button id="bgpx" aria-label="إغلاق">✕</button></div>
 <div class="dh">لون الخلفية</div>
@@ -446,10 +457,22 @@ $("#cuc").onchange=e=>{cuc(e.target.checked);LS("nocul",e.target.checked?null:"1
 {
  try{
   const{CFG}=await import("./firebase-config.js"),V="https://www.gstatic.com/firebasejs/10.14.1/";
-  const[{initializeApp},{getAuth,onAuthStateChanged,signOut},{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,getDocs,collection,setDoc,onSnapshot}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
+  const[{initializeApp},{getAuth,onAuthStateChanged,signOut,updatePassword,reauthenticateWithCredential,EmailAuthProvider},{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,getDocs,collection,setDoc,onSnapshot}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
   const app=initializeApp(CFG),auth=getAuth(app);let db;
   try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch{db=getFirestore(app)}
   $("#out").onclick=()=>signOut(auth);
+  /* تغيير كلمة المرور: تتحقق من الحالية ثم تحفظ الجديدة (البريد غير حقيقي فلا يوجد استرجاع) */
+  const pwm=t=>$("#pwm").textContent=t;
+  $("#pwb").onclick=()=>{$("#dr").hidden=true;$("#pwc").reset();pwm("");$("#pwp").hidden=false;$("#pw0").focus()};
+  $("#pwx").onclick=()=>$("#pwp").hidden=true;
+  $("#pws").onchange=e=>["#pw0","#pw1","#pw2"].forEach(x=>$(x).type=e.target.checked?"text":"password");
+  $("#pwc").onsubmit=async e=>{e.preventDefault();const a=$("#pw0").value,b=$("#pw1").value;
+   if(b.length<6)return pwm("الجديدة ٦ أحرف أو أرقام على الأقل.");if(b!=$("#pw2").value)return pwm("التأكيد لا يطابق كلمة المرور الجديدة.");if(a==b)return pwm("الجديدة مثل الحالية.");
+   const g=$("#pwg");g.disabled=true;pwm("جارٍ الحفظ…");
+   try{const u=auth.currentUser;await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,a));await updatePassword(u,b);
+    pwm("✓ تم تغيير كلمة المرور. استخدميها في الدخول القادم.");setTimeout(()=>$("#pwp").hidden=true,2500)}
+   catch(x){pwm(/wrong-password|invalid-credential|invalid-login/.test(x.code||"")?"كلمة المرور الحالية غير صحيحة.":/too-many/.test(x.code||"")?"محاولات كثيرة، حاولي بعد قليل.":/weak/.test(x.code||"")?"كلمة المرور ضعيفة، اختاري أطول.":"تعذر الحفظ. تأكدي من الاتصال ثم أعيدي المحاولة.")}
+   g.disabled=false};
   onAuthStateChanged(auth,async u=>{if(!u)return location.replace("index.html");
    const tR=doc(db,"teachers",u.uid),dR=doc(db,"teachers",u.uid,"days",key);
    saveT=o=>setDoc(tR,o,{merge:true}).catch(fail);
