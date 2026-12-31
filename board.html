@@ -115,6 +115,12 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 #cul .cq{font-size:clamp(1rem,1.6vw,1.3rem);line-height:1.6;white-space:pre-line}#cul .cq b{color:var(--gold)}body.lt #cul .cq b{color:#7a5600}
 #cul img{max-width:100%;max-height:240px;border-radius:10px;object-fit:contain;cursor:zoom-in}
 body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:none!important}
+#culz{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:4vh 4vw;background:#0004;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);opacity:0;transition:opacity .3s}#culz.on{opacity:1}#culz[hidden]{display:none}
+#culz .cbox{background:#0b2f36f2;color:#f6efdc;border:2px solid #e6bd4f;border-radius:22px;padding:5vh 5vw;width:min(1100px,92vw);text-align:center;display:flex;flex-direction:column;gap:2.5vh;box-shadow:0 20px 60px #0008;transition:transform .35s cubic-bezier(.2,.8,.2,1);transform-origin:center}
+#culz .cl{font-size:clamp(1.1rem,2.4vw,1.8rem);opacity:.85}#culz .ct{font:700 clamp(2.6rem,7vw,5.5rem) Amiri,serif;color:#e6bd4f;line-height:1.35}#culz .cq{font-size:clamp(1.4rem,3.4vw,2.7rem);line-height:1.7;white-space:pre-line}#culz .cq b{color:#e6bd4f}
+#cul{cursor:zoom-in;user-select:none;-webkit-user-select:none}
+#tl.ov{width:max-content;max-width:calc(100% - 20px);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}#tl.ov.drag{cursor:grabbing;box-shadow:0 8px 28px #0007;opacity:.95}#tl.ov button,#tl.ov select,#tl.ov input{cursor:pointer}
+#tl.ov::before{content:"⠿";position:absolute;top:4px;right:10px;font-size:18px;opacity:.6;pointer-events:none}
 #cz{position:fixed;inset:0;background:#000d;z-index:40;display:grid;place-items:center;padding:16px;cursor:zoom-out}#cz[hidden]{display:none}#cz img{max-width:100%;max-height:100%;border-radius:10px}
 @media(max-width:900px){#bt>#cul:not([hidden]){display:flex!important;order:-1}}
 .rh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}#pi{width:min(300px,80%);border-radius:10px;margin:auto}
@@ -142,7 +148,7 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <button id="tsb">📖 التسميع</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
 <button id="pwb">⚙ إعدادات المعلمة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٣٤)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٣٥)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div><details id="ab" hidden><summary></summary><div id="abl"></div></details></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -165,7 +171,7 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <button role="tab" data-t="fu"><span aria-hidden="true">⭐</span>التميز</button>
 <button role="tab" data-t="bt"><span aria-hidden="true">⏱</span>الأدوات</button>
 </nav>
-<div id="cz" hidden><img alt="قيمة الأسبوع"></div>
+<div id="cz" hidden><img alt="قيمة الأسبوع"></div><div id="culz" hidden><div class="cbox"></div></div>
 <div id="pwp" hidden><form class="card" id="pwc" autocomplete="on">
 <div class="rh"><b>⚙ إعدادات المعلمة</b><button type="button" id="pwx" aria-label="إغلاق">✕</button></div>
 <button type="button" id="mdlb">📥 تنزيل المصحف والتلاوات (للعمل دون إنترنت)</button>
@@ -254,7 +260,21 @@ $("#bgb").onclick=()=>{$("#dr").hidden=true;$("#bgp").hidden=false};$("#bgpx").o
 $("#bgp").onclick=e=>{if(e.target.id=="bgp")$("#bgp").hidden=true};
 $("#tgT").onchange=e=>document.body.classList.toggle("show-tm",e.target.checked);
 $("#tgW").onchange=e=>document.body.classList.toggle("show-wh",e.target.checked);
-$("#tgO").onchange=e=>{const c=e.target.checked;$("#tl").classList.toggle("ov",c);c?$("#cn").appendChild($("#tl")):$("#bt").prepend($("#tl"))};
+$("#tgO").onchange=e=>{const c=e.target.checked;$("#tl").classList.toggle("ov",c);c?$("#cn").appendChild($("#tl")):$("#bt").prepend($("#tl"));placeTl()};
+/* الأدوات ضمن العرض: تُسحب لأي مكان داخل شاشة العرض، ويُحفظ مكانها */
+const placeTl=()=>{const t=$("#tl");if(!t.classList.contains("ov")){t.style.left=t.style.top=t.style.bottom="";return}
+ let p=null;try{p=JSON.parse(localStorage.getItem("tlpos"))}catch{}if(!p){t.style.left=t.style.top=t.style.bottom="";return}
+ const c=$("#cn").getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;
+ t.style.bottom="auto";t.style.left=Math.max(0,Math.min(c.width-w,p.x*(c.width-w)))+"px";t.style.top=Math.max(0,Math.min(c.height-h,p.y*(c.height-h)))+"px"};
+addEventListener("resize",placeTl);document.addEventListener("fullscreenchange",()=>setTimeout(placeTl,300));
+{let d=null;const t=$("#tl");
+ t.addEventListener("pointerdown",e=>{if(!t.classList.contains("ov")||e.target.closest("button,select,input,label,a"))return;
+  const r=t.getBoundingClientRect();d={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};t.setPointerCapture(e.pointerId);t.classList.add("drag");e.preventDefault()});
+ t.addEventListener("pointermove",e=>{if(!d||e.pointerId!=d.id)return;const c=$("#cn").getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;
+  const x=Math.max(0,Math.min(c.width-w,e.clientX-c.left-d.dx)),y=Math.max(0,Math.min(c.height-h,e.clientY-c.top-d.dy));
+  t.style.bottom="auto";t.style.left=x+"px";t.style.top=y+"px";d.p={x:c.width>w?x/(c.width-w):0,y:c.height>h?y/(c.height-h):0}});
+ const up=e=>{if(!d)return;if(d.p)localStorage.setItem("tlpos",JSON.stringify(d.p));d=null;t.classList.remove("drag")};
+ t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up)}
 $("#wdl").onclick=e=>{const n=e.target.dataset?.r;if(!n||!confirm(`إرجاع «${n}» إلى الحلقة؟`))return;delete T.wd[n];if(!T.students.includes(n))T.students.push(n);saveT({students:T.students,wd:T.wd});saveD();render()};
 $("#add").onclick=()=>{const n=$("#nm").value.trim();if(!n||T.students.includes(n))return;T.students.push(n);$("#nm").value="";saveT({students:T.students});render()};
 $("#sws").innerHTML=BG.map((g,i)=>`<button class="sw" style="background:${g}" data-i="${i}" aria-label="خلفية ${i+1}"></button>`).join("");
@@ -308,8 +328,11 @@ const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;let 
 let bT;const fsIcon=()=>{const on=!!fsEl()||pfs;$("#fs svg").innerHTML=on?IN:OUT;$("#cn").classList.toggle("isfs",on);$("#cn").classList.remove("showbar")};
 /* في وضع التوسيع يختفي شريط الأزرار، ويظهر بالضغط أعلى الشاشة ثم يختفي بعد ٤ ثوانٍ من آخر استخدام */
 const barShow=()=>{if(!$("#cn").classList.contains("isfs"))return;$("#cn").classList.add("showbar");clearTimeout(bT);
- bT=setTimeout(()=>{const b=$("#bar");if(b.matches(":hover")||b.contains(document.activeElement)&&document.activeElement.tagName=="INPUT")return barShow();$("#cn").classList.remove("showbar")},4000)};
+ bT=setTimeout(()=>{const b=$("#bar");if(b.matches(":hover")||b.contains(document.activeElement)&&document.activeElement.tagName=="INPUT")return barShow();$("#cn").classList.remove("showbar")},6000)};
 $("#hot").onclick=barShow;$("#hot").onmouseenter=barShow;$("#bar").addEventListener("pointerdown",barShow);$("#bar").addEventListener("input",barShow);
+/* منطقة آمنة: ما دام المؤشر أو الإصبع فوق الشريط أو قريبًا منه (٨٠ بكسل تحته) لا يختفي الشريط */
+$("#cn").addEventListener("pointermove",e=>{const c=$("#cn");if(!c.classList.contains("showbar"))return;const b=$("#bar").getBoundingClientRect();if(e.clientY<=b.bottom+80)barShow()});
+$("#cn").addEventListener("pointerdown",e=>{const c=$("#cn");if(!c.classList.contains("showbar"))return;const b=$("#bar").getBoundingClientRect();if(e.clientY<=b.bottom+80)barShow()},true);
 const pseudoFs=on=>{pfs=on;document.body.classList.toggle("pfs",on);fsIcon()};
 $("#fs").onclick=async()=>{if(pfs)return pseudoFs(false);
  if(fsEl()){try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}return}
@@ -453,6 +476,14 @@ function showCul(n){CN=n;const c=$("#cul");if(!live(n)){c.hidden=true;c.innerHTM
 setInterval(()=>{if(CN&&!live(CN))showCul(CN)},60000);
 $("#cul").onclick=e=>{if(e.target.tagName=="IMG"){$("#cz").firstChild.src=e.target.src;$("#cz").hidden=false}};
 $("#cz").onclick=()=>$("#cz").hidden=true;
+/* ضغطتان متتاليتان على القيمة: تكبر في وسط الشاشة وما خلفها ضبابي، والضغط خارجها يعيدها لمكانها */
+{let lt=0;const Z=$("#culz"),B=Z.firstChild;
+ const from=()=>{const r=$("#cul").getBoundingClientRect(),q=B.getBoundingClientRect();return`translate(${r.left+r.width/2-(q.left+q.width/2)}px,${r.top+r.height/2-(q.top+q.height/2)}px) scale(${Math.min(r.width/q.width,r.height/q.height)})`};
+ const open=()=>{B.innerHTML=$("#cul").innerHTML;Z.hidden=false;B.style.transition="none";B.style.transform=from();B.offsetWidth;B.style.transition="";B.style.transform="none";Z.classList.add("on")};
+ const close=()=>{if(Z.hidden)return;B.style.transform=from();Z.classList.remove("on");setTimeout(()=>{Z.hidden=true;B.style.transform=""},330)};
+ $("#cul").addEventListener("pointerup",e=>{if(e.target.tagName=="IMG")return;const t=Date.now();if(t-lt<400){lt=0;open()}else lt=t});
+ $("#cul").addEventListener("dblclick",e=>e.preventDefault());
+ Z.onclick=e=>{if(!B.contains(e.target))close()};document.addEventListener("keydown",e=>{if(e.key=="Escape")close()})}
 /* المعلمة تخفي قيمة الأسبوع من سبورتها إن شاءت (يُحفظ على هذا الجهاز) */
 const cuc=v=>{document.body.classList.toggle("nocul",!v);$("#cuc").checked=v};cuc(LS("nocul")!="1");
 $("#cuc").onchange=e=>{cuc(e.target.checked);LS("nocul",e.target.checked?null:"1")};
