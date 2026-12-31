@@ -149,7 +149,7 @@ $("#xa").onclick=async()=>{const P=$("#xap");if(!P.hidden){P.hidden=true;return}
  try{const tpl=await (await fetch("excel-script.txt",{cache:"no-store"})).text(),L=ITEMS.filter(i=>i.uid);
   for(const it of L)await mkTok(it);
   P.innerHTML=`<h3 style="margin-top:0">📋 برامج الإكسل لكل الحلقات (${L.length})</h3><p style="opacity:.85">الصقي تحت كل حلقة رابط ملفها (يُحفظ تلقائيًا، وتنسخه المعلمة من زر «تحديث الحضور والتميز»). ولتحديث البرنامج: اضغطي «نسخ»، ثم في ملف تلك الحلقة: تشغيل تلقائي ← «تحديث التحضير» ← تحرير ← Ctrl+A ← لصق ← 💾 حفظ. تُحفظ علامة ✓ على ما نسختِه في هذه الجلسة.</p>`+
-   L.map((it,i)=>`<div class="rowc" style="justify-content:space-between;padding:10px 0;border-top:1px solid #ffffff22"><span><b>${i+1}. ${E(it.h)}</b> <small style="opacity:.8">${E(it.t||"")}</small></span><button data-i="${i}">📋 نسخ برنامج الحلقة</button></div><input data-l="${i}" value="${E(L[i].xl||"")}" placeholder="رابط ملف الحلقة في الجمعية (للصق هنا)" style="width:100%;direction:ltr;margin-bottom:6px">`).join("");
+   L.map((it,i)=>`<div class="rowc" style="justify-content:space-between;padding:10px 0;border-top:1px solid #ffffff22"><span><b>${i+1}. ${E(it.h)}</b> <small style="opacity:.8">${E(it.t||"")}</small></span><button data-i="${i}">📋 نسخ برنامج الحلقة</button></div><input data-l="${i}" value="${E(L[i].xl||"")}" placeholder="رابط ملف متابعة الحلقة (للصق هنا)" style="width:100%;direction:ltr;margin-bottom:6px">`).join("");
   P.onchange=async e=>{const x=e.target.closest("input[data-l]");if(!x)return;const it=L[+x.dataset.l],v=x.value.trim();try{await api.setXl(it.uid,v);it.xl=v;x.style.outline="2px solid #4fd1a0"}catch{x.style.outline="2px solid #f66"}};
   P.onclick=async e=>{const b=e.target.closest("button[data-i]");if(!b)return;const code=tpl.replace("__TOKEN__",L[+b.dataset.i].xk);
    try{await navigator.clipboard.writeText(code)}catch{const t=document.createElement("textarea");t.value=code;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}
@@ -185,12 +185,12 @@ $("#dl").onclick=async()=>{if(!CUR?.uid)return;const P=$("#dlp");P.hidden=false;
  try{await mkTok(CUR);
   const code=(await (await fetch("excel-script.txt",{cache:"no-store"})).text()).replace("__TOKEN__",CUR.xk);
   P.innerHTML=`<h3 style="margin-top:0">🔗 ربط ملف الإكسل — ${E(CUR.h)}</h3>
-  <ol style="line-height:1.9"><li>افتحي ملف الحلقة من الجمعية في المتصفح (مسجّلة الدخول)، ثم تبويب <b>تشغيل تلقائي</b> ← <b>برنامج نصي جديد</b> ← <b>كتابة برنامج نصي</b>.</li>
+  <ol style="line-height:1.9"><li>افتحي ملف متابعة الحلقة في المتصفح (مسجّلة الدخول)، ثم تبويب <b>تشغيل تلقائي</b> ← <b>برنامج نصي جديد</b> ← <b>كتابة برنامج نصي</b>.</li>
   <li>امسحي الكود الموجود (Ctrl+A ثم Delete)، والصقي برنامج هذه الحلقة: <button id="dlc">📋 نسخ البرنامج</button></li>
   <li>غيّري اسم البرنامج (أعلى اللوحة) إلى <b>تحديث التحضير</b>، ثم اضغطي <b>▷ تشغيل</b> وتأكدي من الناتج.</li>
   <li>من <b>⋯</b> بجانب البرنامج اختاري <b>إضافة زر</b> ليظهر زر داخل الورقة تضغطه المعلمة متى شاءت.</li></ol>
   <p style="opacity:.85">الحضور يصل للملف من اليوم الذي تفتح فيه المعلمة سبورتها بعد الربط. البرنامج خاص بهذه الحلقة فلا يُلصق في ملف حلقة أخرى.</p>
-  <label>رابط ملف الحلقة في الجمعية (تنسخه المعلمة من زر «تحديث الحضور والتميز»):<input id="dlu" value="${E(CUR.xl||"")}" style="width:100%;direction:ltr"></label>
+  <label>رابط ملف متابعة الحلقة (تنسخه المعلمة من زر «تحديث الحضور والتميز»):<input id="dlu" value="${E(CUR.xl||"")}" style="width:100%;direction:ltr"></label>
   <textarea id="dlt" readonly style="width:100%;height:120px;direction:ltr;font:12px monospace"></textarea>`;
   $("#dlt").value=code;
   $("#dlu").onchange=async e=>{const v=e.target.value.trim();try{await api.setXl(CUR.uid,v);CUR.xl=v;e.target.style.outline="2px solid #4fd1a0"}catch{e.target.style.outline="2px solid #f66"}};
