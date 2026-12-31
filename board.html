@@ -100,6 +100,9 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 #rl{display:grid;gap:4px;max-height:45vh;overflow:auto}.rhint{opacity:.8;font-size:.9rem;margin:2px 4px}
 .rrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:#ffffff0f;cursor:pointer;font-size:1.05rem}
 .rrow input{width:22px;height:22px;flex:none}.rrow.on{background:#4fd1a033;outline:1px solid #4fd1a088}
+.sbar{flex:1 1 40%;display:flex;gap:2px;height:12px;min-width:60px;max-width:46%;margin-inline-start:auto}.sbar i{display:block;height:100%;border-radius:4px}
+.sbar .k1{background:#ffb340}.sbar .k2{background:#ff8fc2}.sbar .k3{background:#b48cff}.slg{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;opacity:.9;margin:2px 4px 6px}.slg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.rrow .sbar+small{margin-inline-start:8px}
 .rrow small{margin-inline-start:auto;background:#ffffff1f;border-radius:20px;padding:2px 10px;white-space:nowrap}
 /* قيمة الأسبوع من القسم الثقافي: تختفي عند استخدام المؤقت أو العجلة */
 #cul{flex:2;min-width:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;border:2px solid #e6bd4f66}#cul[hidden]{display:none}
@@ -132,7 +135,7 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <div class="dh"></div>
 <button id="rpb">🏆 التقارير والكؤوس</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٢٥)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٢٦)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div><details id="ab" hidden><summary></summary><div id="abl"></div></details></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -347,12 +350,16 @@ async function openRp(){$("#rp").hidden=false;$("#rl").textContent="جارٍ ا�
  let days;try{days=await Promise.all(w.map(x=>{const k=x.toLocaleDateString("en-CA");return k==key?D:getDay(k)}))}
  catch{if(seq==rpSeq)$("#rl").textContent="تعذر تحميل التقرير. تأكدي من الاتصال ثم أعيدي فتحه.";return}
  if(seq!=rpSeq)return;wk=w;RD=days;rpBtns().forEach(x=>x.disabled=false);
- const th=+$("#th").value,rows=T.students.map(n=>{let a=0,st=0;days.forEach(d=>{const s=d?.s?.[n];if(s){a+=s.a?1:0;st+=cnt(s)}});return{n,a,st}});
+ const th=+$("#th").value,rows=T.students.map(n=>{let a=0,st=0,sf=0,sr=0;days.forEach(d=>{const s=d?.s?.[n];if(s){a+=s.a?1:0;st+=cnt(s);sf+=(s.f?2:0)+(s.m?1:0);sr+=s.r?1:0}});return{n,a,st,sf,sr}});
  const top=[...rows].sort((x,y)=>y.st-x.st).slice(0,3).filter(r=>r.st>0).map(r=>r.n);
- const L=(g,r,ok,sm)=>`<label class="rrow"><input type="checkbox" data-g="${g}" value="${E(r.n)}" ${ok?"checked":""}>${E(r.n)} <small>${sm}</small></label>`;
+ const L=(g,r,ok,sm,bar="")=>`<label class="rrow"><input type="checkbox" data-g="${g}" value="${E(r.n)}" ${ok?"checked":""}>${E(r.n)} ${bar}<small>${sm}</small></label>`;
+ /* رسم النجوم: شريط لكل طالبة مقسوم حسب نوع النجمة (حضور، حفظ، مراجعة)، وطوله نسبة إلى أعلى طالبة */
+ const mx=Math.max(1,...rows.map(r=>r.st)),seg=(c,v,l)=>v?`<i class="k${c}" style="width:${100*v/mx}%" title="${l}: ${v}"></i>`:"";
+ const BAR=r=>r.st?`<span class="sbar" aria-hidden="true">${seg(1,r.a,"حضور")}${seg(2,r.sf,"حفظ")}${seg(3,r.sr,"مراجعة")}</span>`:"";
+ const TS=rows.reduce((p,r)=>p+r.st,0),TA=rows.reduce((p,r)=>p+r.a,0),TF=rows.reduce((p,r)=>p+r.sf,0),TR=rows.reduce((p,r)=>p+r.sr,0);
  const ar=[...rows].sort((x,y)=>y.a-x.a),tr=[...rows].sort((x,y)=>y.st-x.st);
  $("#rl").innerHTML=`<div id="rla"><p class="rhint">المحدَّدات تلقائيًا: من حضرت ${th} أيام فأكثر. يمكنك التعديل.</p>`+ar.map(r=>L("a",r,r.a>=th,r.a==0?"لم تحضر":r.a==1?"يوم":r.a==2?"يومان":r.a+" أيام")).join("")+
-  `</div><div id="rlt"><p class="rhint">المحدَّدات تلقائيًا: أعلى ٣ في النجوم. يمكنك التعديل.</p>`+tr.map(r=>L("t",r,top.includes(r.n),"★ "+r.st)).join("")+`</div>`;rTab(rg)}
+  `</div><div id="rlt"><p class="rhint">المحدَّدات تلقائيًا: أعلى ٣ في النجوم. يمكنك التعديل.</p><div class="slg"><span><b style="background:#ffb340"></b>حضور ${TA}</span><span><b style="background:#ff8fc2"></b>حفظ ${TF}</span><span><b style="background:#b48cff"></b>مراجعة ${TR}</span><span>المجموع ★ ${TS}</span></div>`+tr.map(r=>L("t",r,top.includes(r.n),"★ "+r.st,BAR(r))).join("")+`</div>`;rTab(rg)}
 /* تبويبا المواظبات والمتميزات: قائمة واحدة ظاهرة في كل مرة */
 let rg="a";
 const rCount=()=>{for(const g of["a","t"])$("#c"+g).textContent="("+$("#rl").querySelectorAll(`[data-g=${g}]:checked`).length+")";
