@@ -15,7 +15,7 @@ button.g{background:#ffffff1c;color:var(--tx);font-weight:400}
 button:disabled{opacity:.5}
 select,input{background:#fff;color:#111;border:0;border-radius:10px;padding:6px 8px;min-width:0}
 /* أدوات التحكم في درج جانبي يُفتح بزر صغير، والصفحة تأخذ الشاشة كلها */
-#bar{position:fixed;top:0;bottom:0;right:0;width:min(300px,88vw);display:flex;flex-direction:column;gap:10px;padding:14px;background:#082429f5;z-index:6;transform:translateX(105%);transition:transform .25s;overflow:auto;box-shadow:-6px 0 24px #0008}
+#bar{position:fixed;top:0;bottom:0;right:0;width:min(300px,88vw);display:flex;flex-direction:column;gap:10px;padding:14px;padding-top:calc(14px + var(--fsb,0px));background:#082429f5;z-index:6;transform:translateX(105%);transition:transform .25s;overflow:auto;box-shadow:-6px 0 24px #0008}
 #bar.open{transform:none}#bar label{display:grid;gap:4px;font-size:.9rem;opacity:.95}#bar .row2{display:flex;gap:8px}#bar .row2>*{flex:1}
 #pgn{text-align:center}
 #fab{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;z-index:5;display:flex;gap:6px}#fab button{width:40px;height:40px;padding:0;border-radius:50%;font-size:16px;opacity:.5;box-shadow:0 2px 8px #0006}#fab button:hover{opacity:1}#fab .g{background:#0b2f36cc;color:var(--tx)}
@@ -34,7 +34,7 @@ select,input{background:#fff;color:#111;border:0;border-radius:10px;padding:6px 
 .nav{position:fixed;z-index:4;top:50%;transform:translateY(-50%);width:36px;height:64px;padding:0;font-size:24px;background:#ffffff1c;color:var(--tx)}
 #nx{left:4px}#pv{right:4px}
 #msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:1.1rem;text-align:center;padding:20px}
-.pan{position:absolute;inset:0;background:#000b;z-index:5;display:flex;justify-content:center;align-items:flex-start;padding:12px;overflow:auto}
+.pan{position:absolute;inset:0;background:#000b;z-index:5;display:flex;justify-content:center;align-items:flex-start;padding:12px;padding-top:calc(12px + var(--fsb,0px));overflow:auto}
 .pan[hidden]{display:none}
 .box{background:var(--bg);border-radius:14px;padding:14px;width:min(640px,100%);display:grid;gap:10px;box-shadow:0 10px 40px #000a}
 .rh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}

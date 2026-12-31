@@ -148,7 +148,7 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <button id="tsb">📖 التسميع</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
 <button id="pwb">⚙ إعدادات المعلمة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٣٥)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٣٦)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div><details id="ab" hidden><summary></summary><div id="abl"></div></details></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -325,10 +325,13 @@ $("#mu").onclick=()=>show("mushaf.html",false);$("#bl").onclick=blank;
 const IN='<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',OUT='<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>';
 /* ملء الشاشة: الطريقة الرسمية حيث تتوفر، وإلا (آيفون) نكبّر منطقة العرض لتغطي الشاشة كاملة */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;let pfs=false;
-let bT;const fsIcon=()=>{const on=!!fsEl()||pfs;$("#fs svg").innerHTML=on?IN:OUT;$("#cn").classList.toggle("isfs",on);$("#cn").classList.remove("showbar")};
+let bT;const fsIcon=()=>{const on=!!fsEl()||pfs;$("#fs svg").innerHTML=on?IN:OUT;$("#cn").classList.toggle("isfs",on);$("#cn").classList.remove("showbar");fsPad()};
+/* في ملء الشاشة ينزل شريط الأزرار فوق العرض، فنُبلغ المصحف بارتفاعه لتنزل أدواته تحته ولا يغطيها */
+const fsPad=()=>{try{const on=$("#cn").classList.contains("isfs");$("#view").contentDocument?.documentElement.style.setProperty("--fsb",on?$("#bar").offsetHeight+"px":"0px")}catch{}};
+$("#view").addEventListener("load",fsPad);
 /* في وضع التوسيع يختفي شريط الأزرار، ويظهر بالضغط أعلى الشاشة ثم يختفي بعد ٤ ثوانٍ من آخر استخدام */
 const barShow=()=>{if(!$("#cn").classList.contains("isfs"))return;$("#cn").classList.add("showbar");clearTimeout(bT);
- bT=setTimeout(()=>{const b=$("#bar");if(b.matches(":hover")||b.contains(document.activeElement)&&document.activeElement.tagName=="INPUT")return barShow();$("#cn").classList.remove("showbar")},6000)};
+ bT=setTimeout(()=>{const b=$("#bar");if(b.matches(":hover")||b.contains(document.activeElement)&&document.activeElement.tagName=="INPUT")return barShow();$("#cn").classList.remove("showbar")},4000)};
 $("#hot").onclick=barShow;$("#hot").onmouseenter=barShow;$("#bar").addEventListener("pointerdown",barShow);$("#bar").addEventListener("input",barShow);
 /* منطقة آمنة: ما دام المؤشر أو الإصبع فوق الشريط أو قريبًا منه (٨٠ بكسل تحته) لا يختفي الشريط */
 $("#cn").addEventListener("pointermove",e=>{const c=$("#cn");if(!c.classList.contains("showbar"))return;const b=$("#bar").getBoundingClientRect();if(e.clientY<=b.bottom+80)barShow()});
