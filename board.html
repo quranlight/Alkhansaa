@@ -100,9 +100,10 @@ body.pfs{overflow:hidden}body.pfs #app #cn{position:fixed!important;inset:0;z-in
 #rl{display:grid;gap:4px;max-height:45vh;overflow:auto}.rhint{opacity:.8;font-size:.9rem;margin:2px 4px}
 .rrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:#ffffff0f;cursor:pointer;font-size:1.05rem}
 .rrow input{width:22px;height:22px;flex:none}.rrow.on{background:#4fd1a033;outline:1px solid #4fd1a088}
-.sbar{flex:1 1 40%;display:flex;gap:2px;height:12px;min-width:60px;max-width:46%;margin-inline-start:auto}.sbar i{display:block;height:100%;border-radius:4px}
-.sbar .k1{background:#ffb340}.sbar .k2{background:#ff8fc2}.sbar .k3{background:#b48cff}.slg{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;opacity:.9;margin:2px 4px 6px}.slg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
-.rrow .sbar+small{margin-inline-start:8px}
+#rl>div{min-width:0}#sch{max-width:100%;overflow-x:auto;margin:4px 0 8px;padding:4px 2px 0}#sch .pl{display:flex;align-items:flex-end;gap:6px;height:150px;min-width:max-content;padding:0 6px;border-bottom:1px solid #ffffff55;background:repeating-linear-gradient(to top,#ffffff14 0 1px,transparent 1px 37.5px)}
+#sch .cl{width:38px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}#sch .cl b{font-size:.8rem;font-weight:600;margin-bottom:2px}
+#sch .cl i{display:block;width:100%;background:#ffb340;border-radius:4px 4px 0 0;opacity:.45;transition:opacity .2s}#sch .cl.on i{opacity:1}
+#sch .nm{display:flex;gap:6px;min-width:max-content;padding:4px 6px 0}#sch .nm span{width:38px;font-size:.72rem;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;opacity:.9}
 .rrow small{margin-inline-start:auto;background:#ffffff1f;border-radius:20px;padding:2px 10px;white-space:nowrap}
 /* قيمة الأسبوع من القسم الثقافي: تختفي عند استخدام المؤقت أو العجلة */
 #cul{flex:2;min-width:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;border:2px solid #e6bd4f66}#cul[hidden]{display:none}
@@ -135,7 +136,7 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <div class="dh"></div>
 <button id="rpb">🏆 التقارير والكؤوس</button>
 <button id="adm" hidden onclick="location.href='admin.html'">🗂 لوحة الإدارة</button>
-<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٢٦)</small></div>
+<button id="out" class="sm">خروج</button><small>الإصدار ٢٠٢٦-١٢-٣١ (٢٧)</small></div>
 <div id="pr" class="card"><h3>الطالبات الحاضرات</h3><div id="pl"></div><details id="ab" hidden><summary></summary><div id="abl"></div></details></div>
 <div id="cn"><div id="hot" title="إظهار الأزرار"><i></i></div><div id="bar">
 <button id="pick">ملف</button><input id="f" type="file" accept=".pdf,.ppt,.pptx,image/*,video/*" hidden>
@@ -177,7 +178,7 @@ body.show-tm #bt>#tl~#cul,body.show-wh #bt>#tl~#cul,body.nocul #bt>#cul{display:
 <div class="rtabs" role="tablist"><button role="tab" data-g="a" aria-selected="true">🏆 المواظبات <span id="ca"></span></button><button role="tab" data-g="t" aria-selected="false">🌟 المتميزات <span id="ct"></span></button></div>
 <div id="rl"></div>
 <div class="rh"><span><button type="button" id="rall" class="sm">تحديد الكل</button> <button type="button" id="rnone" class="sm">إلغاء الكل</button></span><button id="gen">🖼 صورة المواظبات</button></div>
-<button id="xl" class="sm">📊 تنزيل Excel (الحضور)</button>
+<button id="xu" class="sm" hidden>🔄 تحديث الحضور والتميز في ملف الجمعية</button>
 <canvas id="pc" width="900" height="1200" hidden></canvas><img id="pi" alt="الصورة" hidden>
 <div class="rh" id="po" hidden><a id="dl" download="تقرير.png"><button>تنزيل</button></a><button id="sh">مشاركة</button></div>
 </div></div>
@@ -342,7 +343,7 @@ $("#de").onclick=()=>{wl?wl=wl.filter(n=>n!==cur):ex.add(cur);bt(true);$("#who")
 const cnt=s=>(s.a?1:0)+(s.f?2:0)+(s.m?1:0)+(s.r?1:0);
 let getDay=async()=>null,tpl=null,wk=[],RD=[],rpSeq=0;
 const hj=(d,o)=>d.toLocaleDateString("ar-SA-u-ca-islamic-umalqura",o);
-const rpBtns=()=>["#gen","#xl","#rall","#rnone"].map(s=>$(s));
+const rpBtns=()=>["#gen","#rall","#rnone"].map(s=>$(s));
 async function openRp(){$("#rp").hidden=false;$("#rl").textContent="جارٍ الحساب…";
  const seq=++rpSeq;rpBtns().forEach(x=>x.disabled=true);
  const b=new Date();b.setDate(b.getDate()-b.getDay()-7*$("#rw").value);
@@ -353,17 +354,18 @@ async function openRp(){$("#rp").hidden=false;$("#rl").textContent="جارٍ ا�
  const th=+$("#th").value,rows=T.students.map(n=>{let a=0,st=0,sf=0,sr=0;days.forEach(d=>{const s=d?.s?.[n];if(s){a+=s.a?1:0;st+=cnt(s);sf+=(s.f?2:0)+(s.m?1:0);sr+=s.r?1:0}});return{n,a,st,sf,sr}});
  const top=[...rows].sort((x,y)=>y.st-x.st).slice(0,3).filter(r=>r.st>0).map(r=>r.n);
  const L=(g,r,ok,sm,bar="")=>`<label class="rrow"><input type="checkbox" data-g="${g}" value="${E(r.n)}" ${ok?"checked":""}>${E(r.n)} ${bar}<small>${sm}</small></label>`;
- /* رسم النجوم: شريط لكل طالبة مقسوم حسب نوع النجمة (حضور، حفظ، مراجعة)، وطوله نسبة إلى أعلى طالبة */
- const mx=Math.max(1,...rows.map(r=>r.st)),seg=(c,v,l)=>v?`<i class="k${c}" style="width:${100*v/mx}%" title="${l}: ${v}"></i>`:"";
- const BAR=r=>r.st?`<span class="sbar" aria-hidden="true">${seg(1,r.a,"حضور")}${seg(2,r.sf,"حفظ")}${seg(3,r.sr,"مراجعة")}</span>`:"";
+ /* رسم النجوم: عمود لكل طالبة بطول نجومها، والمحدَّدات بلون كامل */
+ const mx=Math.max(1,...rows.map(r=>r.st)),FN=n=>n.split(/\s+/)[0];
+ const CH=()=>`<div id="sch" role="img" aria-label="رسم النجوم"><div class="pl">${tr.map(r=>`<div class="cl${top.includes(r.n)?" on":""}" data-n="${E(r.n)}" title="${E(r.n)}: ★ ${r.st} (حضور ${r.a} · حفظ ${r.sf} · مراجعة ${r.sr})"><b>${r.st}</b><i style="height:${Math.max(2,100*r.st/mx)}%"></i></div>`).join("")}</div><div class="nm">${tr.map(r=>`<span>${E(FN(r.n))}</span>`).join("")}</div></div>`;
  const TS=rows.reduce((p,r)=>p+r.st,0),TA=rows.reduce((p,r)=>p+r.a,0),TF=rows.reduce((p,r)=>p+r.sf,0),TR=rows.reduce((p,r)=>p+r.sr,0);
  const ar=[...rows].sort((x,y)=>y.a-x.a),tr=[...rows].sort((x,y)=>y.st-x.st);
  $("#rl").innerHTML=`<div id="rla"><p class="rhint">المحدَّدات تلقائيًا: من حضرت ${th} أيام فأكثر. يمكنك التعديل.</p>`+ar.map(r=>L("a",r,r.a>=th,r.a==0?"لم تحضر":r.a==1?"يوم":r.a==2?"يومان":r.a+" أيام")).join("")+
-  `</div><div id="rlt"><p class="rhint">المحدَّدات تلقائيًا: أعلى ٣ في النجوم. يمكنك التعديل.</p><div class="slg"><span><b style="background:#ffb340"></b>حضور ${TA}</span><span><b style="background:#ff8fc2"></b>حفظ ${TF}</span><span><b style="background:#b48cff"></b>مراجعة ${TR}</span><span>المجموع ★ ${TS}</span></div>`+tr.map(r=>L("t",r,top.includes(r.n),"★ "+r.st,BAR(r))).join("")+`</div>`;rTab(rg)}
+  `</div><div id="rlt"><p class="rhint">المحدَّدات تلقائيًا: أعلى ٣ في النجوم. يمكنك التعديل.</p><p class="rhint">مجموع الحلقة ★ ${TS} (حضور ${TA} · حفظ ${TF} · مراجعة ${TR})</p>${CH()}`+tr.map(r=>L("t",r,top.includes(r.n),"★ "+r.st)).join("")+`</div>`;rTab(rg)}
 /* تبويبا المواظبات والمتميزات: قائمة واحدة ظاهرة في كل مرة */
 let rg="a";
 const rCount=()=>{for(const g of["a","t"])$("#c"+g).textContent="("+$("#rl").querySelectorAll(`[data-g=${g}]:checked`).length+")";
- $("#rl").querySelectorAll(".rrow").forEach(l=>l.classList.toggle("on",l.firstChild.checked))};
+ $("#rl").querySelectorAll(".rrow").forEach(l=>l.classList.toggle("on",l.firstChild.checked));
+ const on=new Set([...$("#rl").querySelectorAll("[data-g=t]:checked")].map(x=>x.value));$("#rl").querySelectorAll("#sch .cl").forEach(c=>c.classList.toggle("on",on.has(c.dataset.n)))};
 function rTab(g){rg=g;document.querySelectorAll(".rtabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.g==g));
  if($("#rla")){$("#rla").hidden=g!="a";$("#rlt").hidden=g!="t";$("#rl").scrollTop=0}$("#gen").textContent=g=="a"?"🖼 صورة المواظبات":"🖼 صورة المتميزات";$("#pi").hidden=$("#po").hidden=true;rCount()}
 document.querySelector(".rtabs").onclick=e=>{const b=e.target.closest("button");if(b)rTab(b.dataset.g)};
@@ -403,15 +405,7 @@ async function poster(g,title){
  x.fillStyle=t.fg;
  names.forEach((m,i)=>{let f=lh*.6;x.font=`700 ${f}px Tajawal`;while(x.measureText(m).width>cw-16&&f>14){f-=2;x.font=`700 ${f}px Tajawal`}x.fillText(m,W*t.px+zw-((i%cols)+.5)*cw,z0+Math.floor(i/cols)*lh+lh*.7)});
  const url=c.toDataURL("image/png");$("#pi").src=url;$("#dl").href=url;$("#pi").hidden=$("#po").hidden=false}
-const XL=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-$("#xl").onclick=async()=>{if(!wk.length)return;try{await XL()}catch{alert("تعذر تحميل أداة Excel. تأكدي من الاتصال بالإنترنت.");return}
- const cols=wk.map(x=>hj(x,{weekday:"long"})+" "+hj(x,{day:"numeric",month:"numeric"}));
- const wdn=Object.keys(T.wd||{}).filter(n=>RD.some(d=>d?.s?.[n]));
- const rows=[...T.students,...wdn].map(n=>{const w=T.wd?.[n];let a=0,s=0;const c=RD.map((d,i)=>{if(!d||(w&&wk[i].toLocaleDateString("en-CA")>=w))return"";const x=d.s?.[n];if(x)s+=cnt(x);if(x?.a){a++;return"✔"}return"✘"});return[w?n+" (منسحبة)":n,...c,a,s]});
- const ws=XLSX.utils.aoa_to_sheet([[T.halaqa],[hj(wk[0],{day:"numeric",month:"long"})+" - "+hj(wk[3],{day:"numeric",month:"long",year:"numeric"})],[],["الطالبة",...cols,"أيام الحضور","النجوم"],...rows]);
- ws["!cols"]=[{wch:24},...cols.map(()=>({wch:16})),{wch:12},{wch:10}];
- const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"الحضور");
- XLSX.writeFile(wb,"حضور-"+T.halaqa+".xlsx")};
+
 $("#rpb").onclick=()=>{$("#dr").hidden=true;openRp()};$("#rpx").onclick=()=>$("#rp").hidden=true;
 $("#rw").onchange=$("#th").onchange=openRp;
 $("#gen").onclick=()=>rg=="a"?poster("a","المواظبات"):poster("t","المتميزات");
@@ -435,7 +429,7 @@ $("#cuc").onchange=e=>{cuc(e.target.checked);LS("nocul",e.target.checked?null:"1
 {
  try{
   const{CFG}=await import("./firebase-config.js"),V="https://www.gstatic.com/firebasejs/10.14.1/";
-  const[{initializeApp},{getAuth,onAuthStateChanged,signOut},{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,onSnapshot}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
+  const[{initializeApp},{getAuth,onAuthStateChanged,signOut},{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,getDocs,collection,setDoc,onSnapshot}]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
   const app=initializeApp(CFG),auth=getAuth(app);let db;
   try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch{db=getFirestore(app)}
   $("#out").onclick=()=>signOut(auth);
@@ -443,9 +437,19 @@ $("#cuc").onchange=e=>{cuc(e.target.checked);LS("nocul",e.target.checked?null:"1
    const tR=doc(db,"teachers",u.uid),dR=doc(db,"teachers",u.uid,"days",key);
    saveT=o=>setDoc(tR,o,{merge:true}).catch(fail);
    /* ملف الإكسل: كل حفظ للتحضير يحدّث سطر اليوم في exports/{رمز سري} ليقرأه ملف المعلمة (التاريخ هجري مثل 7/19 كما في عناوين الملف) */
-   let xt=0;const pushX=()=>{if(!T.xk)return;clearTimeout(xt);xt=setTimeout(()=>{const any=T.students.some(n=>D.s[n]?.a);
-    const h=new Date(key+"T12:00").toLocaleDateString("en-u-ca-islamic-umalqura",{month:"numeric",day:"numeric"});
-    setDoc(doc(db,"exports",T.xk),{uid:u.uid,st:T.students.join("\t"),wd:Object.entries(T.wd||{}).flat().join("\t"),["d"+key.replace(/-/g,"")]:any?[h,...T.students.flatMap(n=>[n,D.s[n]?.a?1:D.s[n]?.u?2:0])].join("\t"):""},{merge:true}).catch(()=>{})},1500)};
+   /* سطر يوم: الطالبات الحاليات + المنسحبات بعد ذلك اليوم */
+   const xLine=(k,d)=>{const ns=[...T.students,...Object.keys(T.wd||{}).filter(n=>T.wd[n]>k)],s=d?.s||{};if(!ns.some(n=>s[n]?.a))return"";
+    return[new Date(k+"T12:00").toLocaleDateString("en-u-ca-islamic-umalqura",{month:"numeric",day:"numeric"}),...ns.flatMap(n=>[n,s[n]?.a?1:s[n]?.u?2:0])].join("\t")};
+   const xBase=()=>({uid:u.uid,st:T.students.join("\t"),wd:Object.entries(T.wd||{}).flat().join("\t")});
+   let xt=0;const pushX=()=>{if(!T.xk)return;clearTimeout(xt);xt=setTimeout(()=>{
+    setDoc(doc(db,"exports",T.xk),{...xBase(),["d"+key.replace(/-/g,"")]:xLine(key,D)},{merge:true}).catch(()=>{})},1500)};
+   /* زر التحديث: يرسل كل أيام آخر ٢٠٠ يوم (لو عُدّل يوم سابق أو رُبط الملف متأخرًا) */
+   $("#xu").onclick=async()=>{const b=$("#xu"),t0=b.textContent;b.disabled=true;b.textContent="جارٍ الإرسال…";
+    try{const lim=new Date(Date.now()-200*864e5).toLocaleDateString("en-CA"),o=xBase();
+     (await getDocs(collection(db,"teachers",u.uid,"days"))).forEach(x=>{if(x.id>=lim&&x.id!=key)o["d"+x.id.replace(/-/g,"")]=xLine(x.id,x.data())});
+     o["d"+key.replace(/-/g,"")]=xLine(key,D);await setDoc(doc(db,"exports",T.xk),o,{merge:true});
+     b.textContent="✓ تم الإرسال. افتحي ملف الجمعية واضغطي «تحديث التحضير»";setTimeout(()=>{b.textContent=t0;b.disabled=false},6000)}
+    catch{b.textContent="تعذر الإرسال، تأكدي من الاتصال";setTimeout(()=>{b.textContent=t0;b.disabled=false},4000)}};
    saveD=()=>{pushX();return setDoc(dR,D).catch(fail)};
    const dayRef=k=>doc(db,"teachers",u.uid,"days",k);getDay=async k=>(await getDoc(dayRef(k))).data()||null;setDay=(k,o)=>setDoc(dayRef(k),o);
    getDoc(doc(db,"admins",u.uid)).then(x=>{if(x.exists())$("#adm").hidden=false}).catch(()=>{});
@@ -455,7 +459,7 @@ $("#cuc").onchange=e=>{cuc(e.target.checked);LS("nocul",e.target.checked?null:"1
    T={...(t.exists()?t.data():{}),halaqa:r.data().halaqa};T.students??=[];
    if(!T.seeded&&r.data().students?.length){T.students=[...r.data().students];T.seeded=true;saveT({students:T.students,seeded:true})}
    saveT({halaqa:T.halaqa,email:u.email.toLowerCase(),name:r.data().name||""});
-   if(d.exists())D=d.data();D.s??={};start();pushX();
+   if(d.exists())D=d.data();D.s??={};start();pushX();$("#xu").hidden=!T.xk;
    /* قيمة الأسبوع: خاصة بالحلقة إن وُجدت، وإلا العامة لكل الحلقات. تتحدث مباشرة دون تحديث الصفحة */
    const NT={};const sub=(id,k)=>onSnapshot(doc(db,"notices",id),x=>{NT[k]=x.exists()?x.data():null;showCul(NT.h||NT.a)},()=>{});
    sub("all","a");sub("h|"+T.halaqa.replace(/\//g,"∕"),"h")});
